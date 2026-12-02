@@ -12,7 +12,7 @@ Resolve these values, in this order, and print the root and the work id in your 
 
 1. **Root**: the `WORK_ROOT` environment variable when it is set. Otherwise the nearest `.work/` directory found by walking up from the start directory, stopping below the user's home directory. The start directory is the main checkout of the repository the session runs in (`git rev-parse --path-format=absolute --git-common-dir` returns its `.git`), or the session's directory outside any repository. So a subdirectory or worktree of the home repo, and a product repository or worktree nested inside it, all resolve to the same root.
 2. **Work id**: from the skill's argument. A path argument carries it in the document's `work-id` frontmatter. With no argument, use the only open work under the root, or list the open ones and ask. Never guess, and never keep a "current work" pointer anywhere.
-3. **Repo checkouts**, only when a step reads or changes code: each name in a `repos` field resolves to a local path through the home repo's pointers in its `AGENTS.md`, or the area file under `repos/` it points at (`<name> (<what it is>): <path>. Clone from <remote> if missing.`). A name with no pointer is asked for, never guessed, and `lets-work` adds the pointer. A path that does not exist is cloned from the pointer's remote, after asking.
+3. **Repo checkouts**, only when a step reads or changes code: each name in a `repos` field resolves to a local path through the home repo's pointers in its `AGENTS.md`, or the area file under `repos/` it points at (`<name> (<what it is>): <path>. Clone from <remote> if missing.`). A name with no pointer is asked for, never guessed, and gets one as `lets-work`'s `references/home-repo.md` describes. A path that does not exist is cloned from the pointer's remote, after asking.
 
 The work directory is `<root>/<work-id>/`, and closed works live in `<root>/.archive/`.
 A directory under the root whose name starts with a dot is never a work.
@@ -45,7 +45,7 @@ A sandboxed session may write only its own repository's git metadata, and a prod
 <root>/
   .archive/                    closed works, moved here by to-archive
   <work-id>/
-    work.md                    title, status, repos, created date, what was imported
+    work.md                    title, status, created date, what was imported
     sources.md                 the single evidence file, append-only
     research.md                what the sources establish, current state
     glossary.md                terms settled during interviews
