@@ -19,8 +19,7 @@ First read `references/conventions.md` (in this skill's base directory).
 1. Resolve the root as the conventions describe. If it does not exist, ask once whether this folder is the home repo, naming it and the root's path; on yes create the root as the conventions describe, otherwise stop. Then confirm the root is writable, and if it is not, stop with the message the conventions give.
 2. **The home repo.** When the root was just created, or the home repo's instruction file has no repo pointers, set the home repo up as `references/home-repo.md` describes before going on.
 3. **New or existing.** An id that already exists opens that work, to map more material into it (a ticket created since, a spec written meanwhile). Otherwise settle a new id with the user: a short slug they will type often, refused if it exists in the work root or the archive.
-4. **Repos.** The product repos the work will touch, by the names the home repo's pointers use. Confirm each resolves to a checkout as the conventions describe; a repo with no pointer gets one, as `references/home-repo.md` describes.
-5. Create `<root>/<work-id>/` with `work.md` from `references/templates/work.md` if it is new. Record the user's description of the work in `work.md`, in their words.
+4. Create `<root>/<work-id>/` with `work.md` from `references/templates/work.md` if it is new. Record the user's description of the work in `work.md`, in their words.
 
 ## 2. What already exists
 

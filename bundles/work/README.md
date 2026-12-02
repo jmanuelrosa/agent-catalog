@@ -105,7 +105,7 @@ In a repo with no CI, `/to-review` proceeds and records it; in a repo where you 
 
 The root is `.work/` in your home repo, a git repository or a plain folder, or the `WORK_ROOT` environment variable.
 It is the nearest `.work/` above the repository a session runs in, so the home repo's worktrees and any product repo kept inside the home repo find it on their own.
-Product repos named in a work's `repos` field resolve to checkouts through the pointers in the home repo's `AGENTS.md` or `CLAUDE.md`.
+Product repos named in a ticket's `repos` field resolve to checkouts through the pointers in the home repo's `AGENTS.md` or `CLAUDE.md`.
 Closed work moves to `.work/.archive/`; nothing is ever deleted.
 
 Code is built elsewhere: each ticket gets a worktree per repo at `<product-repo>/.worktrees/<work-id>-<ticket-id>/`.
