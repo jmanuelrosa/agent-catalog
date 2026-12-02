@@ -14,7 +14,7 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 ## Steps
 
-1. Resolve the root and the repo name. With a work id, show that work. Without one, list every open work of this repo with its title, status and what it imported, and stop there.
+1. Resolve the root. With a work id, show that work. Without one, list every open work under the root (every directory whose name does not start with a dot) with its title, status and what it imported, and stop there.
 2. Read frontmatter and `Next` sections only; do not load document bodies or logs. Read at the source with a search for the frontmatter keys rather than opening every file.
 3. Print, in this order and nothing else:
    - **Work:** id, title, status, path.

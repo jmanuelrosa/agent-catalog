@@ -77,7 +77,7 @@ const stages = [
     skill: 'to-archive',
     title: 'closes the work',
     does: 'The whole directory moves to the archive. Nothing is deleted, so the reasons stay searchable.',
-    writes: ['~/.work-archive/…'],
+    writes: ['.work/.archive/…'],
   },
 ];
 ---
@@ -136,13 +136,14 @@ const stages = [
 
   <h2>Where the files live</h2>
   <p>
-    Outside every repository, under one root (<code>~/.work</code> by default, or <code>WORK_ROOT</code>), keyed by the
-    repository name. A git worktree maps to its real repository, so every session of a project sees the same work.
+    In your home repo, under <code>.work/</code> (or <code>WORK_ROOT</code>), committed with it. A worktree of the home
+    repo resolves to the same root, and product repos are reached through the home repo's pointers to them. Code is
+    built in a worktree per ticket and repo, under the product repo's <code>.worktrees/</code>, by a session started there.
   </p>
   <Terminal
     label="One work"
     lines={[
-      { kind: 'out', text: '~/.work/<repo>/<work-id>/' },
+      { kind: 'out', text: '.work/<work-id>/' },
       { kind: 'out', text: '  work.md' },
       { kind: 'out', text: '  sources.md                 SRC-01, SRC-02, …' },
       { kind: 'out', text: '  research.md   glossary.md   adr/' },
@@ -209,10 +210,12 @@ const stages = [
 
   <h2>Setting it up</h2>
   <p>
-    Add the <code>work</code> bundle to the project with kura. Because the work directory sits outside the repository,
-    your agent needs permission to write there once, in your user-level settings. In Claude Code that is an
-    <code>Edit(~/.work/**)</code> and an <code>Edit(~/.work-archive/**)</code> allow rule, plus the same two paths under
-    <code>sandbox.filesystem.allowWrite</code>. A skill that cannot write to the root stops and says so; it never falls
-    back to a directory inside the repository.
+    The bundle follows the <a href="https://www.aihero.dev/the-home-repo-pattern">home repo pattern</a>: every session
+    starts in one folder or private repository that points at your product repos. Add the <code>work</code> bundle there
+    with kura. The first <code>/lets-work</code> asks whether this is your home repo, then creates <code>.work/</code> and,
+    from one plan you approve, an <code>AGENTS.md</code> with a pointer to each product repo, a <code>CLAUDE.md</code>
+    that imports it, and any shared docs you choose to copy. It commits nothing. No
+    permission entries are needed, since the root sits inside the project. Only <code>/lets-work</code> creates the root,
+    and only after you confirm it, so a product repo opened by mistake stays clean.
   </p>
 </Docs>

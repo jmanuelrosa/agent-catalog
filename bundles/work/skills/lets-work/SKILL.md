@@ -1,6 +1,6 @@
 ---
 name: lets-work
-description: The entry point of every piece of work - creates its local work directory, or opens an existing one, asks once what already exists (notes, an RFC, specs, Jira tickets, GitHub or GitLab issues), imports each verbatim and maps it into the work's documents, then names the step to run next. Use when the user starts a work, wants to bring an existing RFC, spec or ticket into one, or adds new material to a work already open.
+description: The entry point of every piece of work - on first use sets the folder up as the home repo (work root, AGENTS.md with a pointer to each product repo, shared docs), creates its local work directory, or opens an existing one, asks once what already exists (notes, an RFC, specs, Jira tickets, GitHub or GitLab issues), imports each verbatim and maps it into the work's documents, then names the step to run next. Use when the user starts a work, wants to bring an existing RFC, spec or ticket into one, or adds new material to a work already open.
 argument-hint: "[<work-id>] [links, keys or paths of what already exists]"
 disable-model-invocation: true
 ---
@@ -9,16 +9,18 @@ disable-model-invocation: true
 
 Every work starts here, wherever it starts from: nothing written yet, an RFC in Notion, specs from before, tickets already in Jira, an issue on GitHub.
 This skill brings what exists into the work directory and decides where to go next.
-It authors nothing: it maps, and the owning skill challenges what was mapped.
+It authors no work document: it maps, and the owning skill challenges what was mapped.
+The one thing it writes from scratch is the home repo's own setup, the first time.
 
 First read `references/conventions.md` (in this skill's base directory).
 
 ## 1. The work
 
-1. Resolve the root and the repo name as the conventions describe, and confirm the root is writable. If it is not, stop with the message the conventions give.
-2. **New or existing.** An id that already exists opens that work, to map more material into it (a ticket created since, a spec written meanwhile). Otherwise settle a new id with the user: a short slug they will type often, refused if it exists in the work root or the archive.
-3. **Repos.** The current one, plus any others the work will touch.
-4. Create `<root>/<repo>/<work-id>/` with `work.md` from `references/templates/work.md` if it is new, and `<root>/<repo>/.repo` with the remote URL if that does not exist yet. Record the user's description of the work in `work.md`, in their words.
+1. Resolve the root as the conventions describe. If it does not exist, ask once whether this folder is the home repo, naming it and the root's path; on yes create the root as the conventions describe, otherwise stop. Then confirm the root is writable, and if it is not, stop with the message the conventions give.
+2. **The home repo.** When the root was just created, or the home repo's instruction file has no repo pointers, set the home repo up as `references/home-repo.md` describes before going on.
+3. **New or existing.** An id that already exists opens that work, to map more material into it (a ticket created since, a spec written meanwhile). Otherwise settle a new id with the user: a short slug they will type often, refused if it exists in the work root or the archive.
+4. **Repos.** The product repos the work will touch, by the names the home repo's pointers use. Confirm each resolves to a checkout as the conventions describe; a repo with no pointer gets one, as `references/home-repo.md` describes.
+5. Create `<root>/<work-id>/` with `work.md` from `references/templates/work.md` if it is new. Record the user's description of the work in `work.md`, in their words.
 
 ## 2. What already exists
 
