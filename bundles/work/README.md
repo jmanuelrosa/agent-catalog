@@ -79,7 +79,7 @@ In a repo with no CI, `/to-review` proceeds and records it; in a repo where you 
 ## Where the files live
 
 ```text
-~/.work/<repo>/<work-id>/
+.work/<work-id>/
   work.md
   sources.md
   research.md
@@ -103,9 +103,14 @@ In a repo with no CI, `/to-review` proceeds and records it; in a repo where you 
         R2/round.md
 ```
 
-The root is `~/.work`, or the `WORK_ROOT` environment variable.
-`<repo>` is the name of the main checkout, so a git worktree shares the work of its repository.
-Closed work moves to `~/.work-archive/`; nothing is ever deleted.
+The root is `.work/` in your home repo, a git repository or a plain folder, or the `WORK_ROOT` environment variable.
+It is the nearest `.work/` above the repository a session runs in, so the home repo's worktrees and any product repo kept inside the home repo find it on their own.
+Product repos named in a work's `repos` field resolve to checkouts through the pointers in the home repo's `AGENTS.md` or `CLAUDE.md`.
+Closed work moves to `.work/.archive/`; nothing is ever deleted.
+
+Code is built elsewhere: each ticket gets a worktree per repo at `<product-repo>/.worktrees/<work-id>-<ticket-id>/`.
+Run from the home repo, `/to-build` hands you one command that creates it from your terminal and starts a new session inside it, where the tasks run with the product repo's own instructions and hooks.
+The worktree stays until its branch lands.
 
 ## A worked example
 
@@ -133,7 +138,8 @@ One ticket, from plan to merge:
 
 ```text
 /to-subtasks consent-v2 T-001      approve the task list
-/to-build consent-v2 T-001         tasks run, criteria checked, nothing committed
+/to-build consent-v2 T-001         in the home repo: hands you the worktree command
+/to-build consent-v2 T-001         in the worktree session: tasks run, criteria checked, nothing committed
 /ship                              your own command: draft PR
 /to-review consent-v2 T-001        once CI is green: round R1
 /to-triage consent-v2 T-001        rule on each item, fixes applied at the end
@@ -144,24 +150,17 @@ One ticket, from plan to merge:
 
 ## Setup
 
-1. Add the bundle to the project with kura.
-2. Allow your agent to write to the work root, once, in your user-level settings. For Claude Code:
+The bundle follows the [home repo pattern](https://www.aihero.dev/the-home-repo-pattern): every session starts in one private repository that holds your agent instructions and a pointer to each product repo, and the work lives there.
 
-   ```json
-   {
-     "permissions": {
-       "allow": ["Edit(~/.work/**)", "Edit(~/.work-archive/**)"]
-     },
-     "sandbox": {
-       "filesystem": {
-         "allowWrite": ["~/.work", "~/.work-archive"]
-       }
-     }
-   }
-   ```
+1. Add the bundle to the home repo with kura.
+2. Run `/lets-work` there. The first run asks whether this folder is your home repo, then creates `.work/` and sets the rest up from one plan you approve: an `AGENTS.md` with a pointer to each product repo (`<name> (<what it is>): <path>. Clone from <remote> if missing.`), a `CLAUDE.md` that imports it when you use Claude Code, the shared docs you choose to copy into `docs/`, and the `.gitignore` lines a git home repo needs. It never touches the product repos, and commits nothing.
 
-A skill that cannot write to the root stops and names the missing entry.
-It never falls back to a directory inside the repository.
+No permission entries are needed, because the root sits inside the project the agent already writes to.
+A worktree session reaches it through `WORK_ROOT`, plus `--add-dir <home repo>` in Claude Code, or in Pi `--skill <home repo>/.agents/skills` and the worktree's own sandbox and permission grant that `new-worktree.sh --grant <root>` writes.
+`new-worktree.sh` records each product repo in `${XDG_STATE_HOME:-~/.local/state}/worktrees/repos`, so a session-start hook can remove the worktrees whose branch has landed; without one, remove them with `git worktree remove`.
+Work documents are committed with the home repo, so they keep their history and follow you across machines.
+`sources.md` keeps excerpts of Slack threads, tickets and documents, so keep the home repo private.
+Only `/lets-work` creates the root, and only after you confirm the path, so a product repo opened by mistake stays clean.
 
 ## What it relies on
 

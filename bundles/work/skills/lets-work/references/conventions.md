@@ -5,22 +5,45 @@ Read this once per session, before touching the work directory.
 
 ## Where the work lives
 
-Resolve three values, in this order, and print them in your first message so the user sees which work you are on.
+The bundle assumes the home repo pattern: every session starts in one home repo, a git repository or a plain folder, that holds the agent instructions and points at the product repositories, and the work lives in the home repo.
+The product repositories may sit inside it or anywhere else.
 
-1. **Root**: the `WORK_ROOT` environment variable, or `~/.work` when it is unset. The archive root is the same path with `-archive` appended.
-2. **Repo name**: the directory name of the main checkout, never of a worktree. `git rev-parse --path-format=absolute --git-common-dir` returns the main checkout's `.git`; the repo name is the basename of its parent. If another repo already owns that name under the root (its `.repo` file names a different remote), use `<org>-<repo>` from `git remote get-url origin`.
-3. **Work id**: from the skill's argument. A path argument carries it in the document's `work-id` frontmatter. With no argument, use the only open work of this repo, or list the open ones and ask. Never guess, and never keep a "current work" pointer anywhere.
+Resolve these values, in this order, and print the root and the work id in your first message so the user sees which work you are on.
 
-The work directory is `<root>/<repo>/<work-id>/`.
+1. **Root**: the `WORK_ROOT` environment variable when it is set. Otherwise the nearest `.work/` directory found by walking up from the start directory, stopping below the user's home directory. The start directory is the main checkout of the repository the session runs in (`git rev-parse --path-format=absolute --git-common-dir` returns its `.git`), or the session's directory outside any repository. So a subdirectory or worktree of the home repo, and a product repository or worktree nested inside it, all resolve to the same root.
+2. **Work id**: from the skill's argument. A path argument carries it in the document's `work-id` frontmatter. With no argument, use the only open work under the root, or list the open ones and ask. Never guess, and never keep a "current work" pointer anywhere.
+3. **Repo checkouts**, only when a step reads or changes code: each name in a `repos` field resolves to a local path through the home repo's pointers in its `AGENTS.md`, or the area file under `repos/` it points at (`<name> (<what it is>): <path>. Clone from <remote> if missing.`). A name with no pointer is asked for, never guessed, and `lets-work` adds the pointer. A path that does not exist is cloned from the pointer's remote, after asking.
 
-If a write to the root is refused, stop and tell the user which path was refused and that the user-level `Edit(~/.work/**)` permission and `sandbox.filesystem.allowWrite` entries are missing.
-Never fall back to a directory inside the repository or the worktree.
+The work directory is `<root>/<work-id>/`, and closed works live in `<root>/.archive/`.
+A directory under the root whose name starts with a dot is never a work.
+
+Only `lets-work` creates the root, at the start directory, and only after the user confirms the path and that this folder is their home repo.
+Every other skill stops when the root is missing and points to `/lets-work` run from the home repo, or, in a worktree session, to the `WORK_ROOT` the session was started without.
+That confirmation is what keeps work files out of a product repository opened by mistake, so never create the root without it.
+Creating it means creating `.archive/.gitkeep` under it, and, when the root sits in a git repository that ignores it (`git check-ignore -q <root>`; a global ignore usually does, to protect public repositories), appending `!.work/` to that repository's `.gitignore`.
+If a write to the root is refused, stop and name the refused path.
+
+When the home repo is a git repository, the root is tracked by it, so work documents are committed like any other change, by the user. In a plain folder they are plain files.
+
+## Worktrees
+
+Code is built in one worktree per ticket and repo, from an agent session started inside it, never from the home repo's session.
+A sandboxed session may write only its own repository's git metadata, and a product repo's own instructions, hooks and settings apply only to a session started in it.
+
+- **Path**: `<main-checkout>/.worktrees/<work-id>-<ticket-id>/`, lowercase, for example `.worktrees/consent-v2-t-001/`.
+- **Branch**: `<type>/<external-key>-<slug>`, or `<type>/<slug>` when the ticket has no external key. The type is `feature`, `fix` or `chore` for a ticket of type `feature`, `bug` or `chore`, and the slug is the ticket's. It goes in the ticket's `branch` field once the user agrees to it.
+- **Created** by `to-build`'s `scripts/new-worktree.sh <checkout> <name> <branch>`, which the user runs in their own terminal, outside the sandbox. It cuts the branch from the fetched default branch, makes git ignore `.worktrees/`, prints the worktree path, and returns the existing one when run again.
+- **Started** with the home repo reachable, always with `WORK_ROOT` set to the root, since a product repository outside the home repo cannot find it by walking up:
+  - **Claude Code**: `--add-dir <home repo>`, which loads the home repo's skills and lets the sandbox write the root and anything else under the home repo.
+  - **Pi**: `--skill <home repo>/.agents/skills` for the skills, and `new-worktree.sh --grant <root>`, which writes the worktree's own Pi sandbox and permission config so the root is writable. Pi asks once to trust the new worktree, and applies that config only when the user says yes.
+  - **Another harness**: it needs the home repo's skills and the root writable; name what is missing rather than working around it.
+- **Removed** once its branch has landed. `new-worktree.sh` records each repo in `${XDG_STATE_HOME:-~/.local/state}/worktrees/repos` for a cleanup hook to read, and without one `to-archive` lists what is left. No skill removes a worktree itself.
 
 ## Layout
 
 ```text
-<root>/<repo>/
-  .repo                        remote URL of the repo that owns this directory
+<root>/
+  .archive/                    closed works, moved here by to-archive
   <work-id>/
     work.md                    title, status, repos, created date, what was imported
     sources.md                 the single evidence file, append-only
@@ -53,7 +76,7 @@ An imported document carries `imported-from` with the `SRC` id of its verbatim o
 
 | Thing | Id | Scope |
 |---|---|---|
-| Work | a slug the user chooses, lowercase with hyphens | per repo |
+| Work | a slug the user chooses, lowercase with hyphens | per root |
 | Source | `SRC-01` | per work |
 | Spec | `S-01` | per work |
 | Ticket | `T-001` | per work |

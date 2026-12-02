@@ -15,13 +15,33 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 ## Preflight
 
 1. Read `ticket.md` and `tasks.md`. If `tasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
-2. For each repo of the ticket, confirm the checkout is on the ticket's branch, or ask the user which branch to use and record it in the ticket frontmatter. Do not create or switch branches without asking.
+2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's tasks only. Not found, as in the home repo: [hand off](#hand-off) and stop.
 3. Set the ticket to `in-progress`.
 4. Resume from the file: tasks already `done` are skipped, a task left `in-progress` is re-examined against its `Done when` before anything is redone.
 
+## Hand off
+
+For each repo of the ticket that has tasks:
+
+1. Settle the branch name with the user, in the shape the conventions give, and record it in the ticket's `branch` field.
+2. Give the user one command, in their shell's syntax, that runs this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, changes into the path it prints, and starts the same agent there as the conventions describe, on this skill with `<work-id> <ticket-id>`. From a POSIX shell, for Claude Code:
+
+   ```sh
+   cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch>)" && WORK_ROOT=<root> claude --add-dir <home-repo> '/to-build <work-id> <ticket-id>'
+   ```
+
+   For Pi, which then asks to trust the worktree:
+
+   ```sh
+   cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch> --grant <root>)" && WORK_ROOT=<root> pi --skill <home-repo>/.agents/skills '/skill:to-build <work-id> <ticket-id>'
+   ```
+
+Then stop.
+Never create the worktree, switch a branch, or edit a product repo from this session.
+
 ## Run the tasks
 
-For each task in order (or only the one named in ARGUMENTS):
+For each task of this session's repo, in order (or only the one named in ARGUMENTS):
 
 1. Mark it `in-progress` in `tasks.md`.
 2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, and the results of the tasks it depends on. Tell it to leave its changes uncommitted.
@@ -33,9 +53,11 @@ Only tasks marked `Independent: yes` may be dispatched together, and only when t
 
 ## Check the criteria
 
-When every task is `done`:
+When this repo's tasks are `done` and another repo's are not, say which, and stop: the session that finishes the last repo checks the criteria.
 
-1. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo checkout. It did not write the code, so it reads the criteria cold.
+When every task of the ticket is `done`:
+
+1. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree. It did not write the code, so it reads the criteria cold.
 2. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict.
 3. A `not-met` criterion becomes a new task for the owning seat, appended to `tasks.md` and run like the others. An `unverifiable` one is reported to the user with what was missing.
 4. When every box is ticked, set the ticket to `in-review`. Otherwise it stays `in-progress`.
