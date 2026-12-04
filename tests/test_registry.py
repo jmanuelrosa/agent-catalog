@@ -164,6 +164,7 @@ def test_the_global_set_holds_exactly_the_documented_membership():
         "product-lead",
         "research",
         "review-mechanics",
+        "review-pr",
         "skill-writer",
         "teammate",
         "to-plan",

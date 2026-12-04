@@ -118,6 +118,7 @@ The reviewer does not mutate, so none of these run during a review:
 `/code-review --fix`, `code-simplification`, `/simplify`, `knip --fix`, `coderabbit`, `pr`, `performance-optimization` steps 3 onward, `setup-review`'s apply step.
 
 `--fix` is named first because it is the one the harness itself ships, so a ban that skipped it would read as forbidding only other people's tools.
+`review-pr` publishes comments on someone else's pull request, but only after its report exists and the user approved the exact text; everything before that step is bound by this list.
 `cc-staff-reviewer` and `pi-staff-reviewer` review harness setup and never application code, so no code finding routes there.
 
 `code-review-and-quality` is superseded as a reviewer, not as a skill.
