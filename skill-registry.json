@@ -3345,6 +3345,20 @@
       "note": "Locally authored, the deferred half of ~/.claude/rules/code-review.md"
     },
     {
+      "name": "review-pr",
+      "global": true,
+      "groups": [
+        "review",
+        "quality",
+        "workflow",
+        "git"
+      ],
+      "dependencies": [
+        "review-mechanics"
+      ],
+      "note": "Locally authored; peer review of someone else's PR or MR, published only after confirmation"
+    },
+    {
       "name": "setup-review",
       "global": true,
       "groups": [
