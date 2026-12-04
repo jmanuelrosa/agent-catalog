@@ -75,7 +75,7 @@
         "engineering",
         "review"
       ],
-      "note": "Locally authored; read-only reviewer for orchestrated review rounds",
+      "note": "Locally authored; read-only reviewer for orchestrated review rounds, self-review and peer review of a PR",
       "dependencies": [
         "review-mechanics"
       ]
