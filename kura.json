@@ -19,7 +19,6 @@
     "incremental-implementation",
     "k6-browser-test",
     "k6-perf-test-website",
-    "knip",
     "link-workspace-packages",
     "mf",
     "node",
