@@ -73,7 +73,7 @@ The owning skill then challenges what was imported instead of writing it again.
 | A bug | the bug report or its ticket key | `/to-tickets`, `/to-subtasks` |
 | A work already open, with new material | `/lets-work <work-id>` and the new links | the owning skill of whatever was added |
 
-`/to-review` and `/to-triage` are for your own tickets: someone else's PR, an open-source one included, is reviewed with the review command instead.
+`/to-review` and `/to-triage` are for your own tickets: someone else's PR, an open-source one included, is reviewed with `/review-pr` instead.
 In a repo with no CI, `/to-review` proceeds and records it; in a repo where you push branches without PRs, it reviews the branch against the default branch.
 
 ## Where the files live
