@@ -31,7 +31,7 @@ Three sweeps, each reported as a list of candidates with the evidence that makes
 1. **Unused code and dependencies.** When the repo has a JS/TS manifest, run the `knip` binary through the lockfile's package manager in its default report mode, never `--fix`. Other stacks: use the stack's own unused-code linter if one is configured; otherwise skip and say so.
 2. **Complexity that earns nothing.** Read only files changed since the previous janitor report (`git log --since`) and list what the code-review policy's simplification axis would flag: dead branches, single-use indirection, duplicated logic. Report, never apply.
 
-Do not load the `knip` or `code-simplification` skills for this: both instruct their reader to delete or rewrite, which an unattended report-only run must not do.
+Do not load the `code-simplification` skill for this: it instructs their reader to delete or rewrite, which an unattended report-only run must not do.
 3. **Workarounds a newer model makes obsolete.** Read the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `.agents/`, rules, hooks, skills authored here) and list each rule, hook or skill step whose stated reason is a past model weakness (a failure it kept repeating, a check it kept skipping) rather than a project decision. For each, name the reason given and what a run without it would risk. These are candidates for me to delete, because instructions that outlive their reason still cost tokens on every turn.
 
 Rank the report by expected payoff (lines or tokens removed against risk) and cap it at fifteen candidates; a janitor report nobody can finish reading gets ignored.
