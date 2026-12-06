@@ -109,7 +109,8 @@ Product repos named in a ticket's `repos` field resolve to checkouts through the
 Closed work moves to `.work/.archive/`; nothing is ever deleted.
 
 Code is built elsewhere: each ticket gets a worktree per repo at `<product-repo>/.worktrees/<work-id>-<ticket-id>/`.
-Run from the home repo, `/to-build` hands you one command that creates it from your terminal and starts a new session inside it, where the tasks run with the product repo's own instructions and hooks.
+Run from the home repo, `/to-build` creates it and builds there, reading the product repo's own instructions (its hooks do not run).
+When the sandbox cannot write that product repo's git metadata, as for a repo outside the home repo, it hands you one command instead that creates the worktree from your terminal and starts a new session inside it.
 The worktree stays until its branch lands.
 
 ## A worked example
