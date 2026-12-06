@@ -15,16 +15,23 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 ## Preflight
 
 1. Read `ticket.md` and `tasks.md`. If `tasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
-2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's tasks only. Not found, as in the home repo: [hand off](#hand-off) and stop.
+2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's tasks only. Not found, as in the home repo: [open the worktrees](#open-the-worktrees) and build every repo's tasks from this session.
 3. Set the ticket to `in-progress`.
 4. Resume from the file: tasks already `done` are skipped, a task left `in-progress` is re-examined against its `Done when` before anything is redone.
 
-## Hand off
+## Open the worktrees
 
 For each repo of the ticket that has tasks:
 
 1. Settle the branch name with the user, in the shape the conventions give, and record it in the ticket's `branch` field.
-2. Give the user one command, in their shell's syntax, that runs this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, changes into the path it prints, and starts the same agent there as the conventions describe, on this skill with `<work-id> <ticket-id>`. From a POSIX shell, for Claude Code:
+2. Run this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, and keep the path it prints as that repo's worktree. Rerunning it returns the existing worktree, so a resumed ticket reuses its tree.
+3. Read the repo's own `AGENTS.md` or `CLAUDE.md` from the worktree. This session did not start there, so those instructions are not loaded, and neither are the repo's hooks or settings.
+
+When the script fails because a write is refused, the sandbox does not cover that checkout's git metadata (a product repo outside the home repo, or a harness that grants only the start directory): [hand off](#hand-off) that repo and build the others.
+
+## Hand off
+
+1. Give the user one command, in their shell's syntax, that runs this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, changes into the path it prints, and starts the same agent there as the conventions describe, on this skill with `<work-id> <ticket-id>`. From a POSIX shell, for Claude Code:
 
    ```sh
    cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch>)" && WORK_ROOT=<root> claude --add-dir <home-repo> '/to-build <work-id> <ticket-id>'
@@ -36,15 +43,14 @@ For each repo of the ticket that has tasks:
    cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch> --grant <root>)" && WORK_ROOT=<root> pi --skill <home-repo>/.agents/skills '/skill:to-build <work-id> <ticket-id>'
    ```
 
-Then stop.
-Never create the worktree, switch a branch, or edit a product repo from this session.
+2. Leave that repo's tasks to the session the command starts.
 
 ## Run the tasks
 
-For each task of this session's repo, in order (or only the one named in ARGUMENTS):
+For each task of this session's repos, one repo at a time, in order (or only the one named in ARGUMENTS):
 
 1. Mark it `in-progress` in `tasks.md`.
-2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, and the results of the tasks it depends on. Tell it to leave its changes uncommitted.
+2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, the results of the tasks it depends on, the absolute path of the repo's worktree as the only place it edits files and runs commands (`cd <worktree> && ...`), and the repo's instruction file to read first. Tell it to leave its changes uncommitted.
 3. When it returns, run or confirm the `Done when` check yourself. Write the three-line `Result` (what changed, what was verified, what is left) and set the status **before** starting the next task.
 4. A seat that returns a question or a needed decision stops the run. Put the question to the user, log the answer in `ticket.log.md`, then continue.
 
@@ -53,7 +59,7 @@ Only tasks marked `Independent: yes` may be dispatched together, and only when t
 
 ## Check the criteria
 
-When this repo's tasks are `done` and another repo's are not, say which, and stop: the session that finishes the last repo checks the criteria.
+When this session's repos are `done` and another repo's tasks are not, say which, and stop: the session that finishes the last repo checks the criteria.
 
 When every task of the ticket is `done`:
 
@@ -66,6 +72,7 @@ When every task of the ticket is `done`:
 
 - No commit, no push, no PR. The working tree is left for the user to ship with their own command.
 - Never tick a criterion on a seat's word; only on the checker's evidence.
+- Edit only inside a ticket's worktree. Never switch a branch in, or edit, a repo's main checkout.
 - Never widen a task beyond the files it owns. A seat that needs another file reports it, and the task list is amended with the user's agreement.
 
 ## Finish
