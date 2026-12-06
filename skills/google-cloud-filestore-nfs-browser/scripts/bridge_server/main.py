@@ -43,22 +43,13 @@ MIN_TAIL_LINES = 1
 MAX_TAIL_LINES = 500
 
 
-def within_mount(path: str) -> Optional[str]:
-  mount_root_real = os.path.realpath(MOUNT_ROOT)
-  resolved = os.path.realpath(path)
-  if resolved == mount_root_real:
-    return mount_root_real
-  if not resolved.startswith(os.path.join(mount_root_real, "")):
-    return None
-  return resolved
-
-
 def safe_path(rel_path: str) -> str:
   """Ensures path does not traverse outside the mount root, resolving symlinks."""
-  resolved = within_mount(
-      os.path.join(os.path.realpath(MOUNT_ROOT), rel_path.lstrip("/"))
+  mount_root_real = os.path.realpath(MOUNT_ROOT)
+  resolved = os.path.realpath(
+      os.path.join(mount_root_real, rel_path.lstrip("/"))
   )
-  if resolved is None:
+  if os.path.commonpath([mount_root_real, resolved]) != mount_root_real:
     raise HTTPException(
         status_code=http_status.HTTP_403_FORBIDDEN,
         detail="Access denied: path traversal",
@@ -119,10 +110,7 @@ def list_tree(
       break
     if d < depth:
       for name in sorted(files):
-        resolved = within_mount(os.path.join(r, name))
-        if resolved is None:
-          continue
-        st = os.stat(resolved)
+        st = os.stat(os.path.join(r, name))
         entries.append({
             "name": name,
             "type": "file",
@@ -166,10 +154,8 @@ def search_files(
     for f in sorted(files):
       if pattern and not fnmatch.fnmatch(f, pattern):
         continue
-      fp = within_mount(os.path.join(r, f))
-      if fp is None:
-        continue
-      rel = "/" + os.path.relpath(os.path.join(r, f), MOUNT_ROOT)
+      fp = os.path.join(r, f)
+      rel = "/" + os.path.relpath(fp, MOUNT_ROOT)
       if rgx:
         try:
           if os.path.getsize(fp) > MAX_SEARCH_FILE_SIZE_BYTES:
