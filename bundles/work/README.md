@@ -1,7 +1,7 @@
 # work
 
 A file-backed workflow from RFC to merged pull request.
-Eleven small skills, each doing one step, each reading and writing a local work directory so that any session resumes from disk instead of from chat history.
+Twelve small skills, each doing one step, each reading and writing a local work directory so that any session resumes from disk instead of from chat history.
 
 ## Why
 
@@ -15,6 +15,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 |---|---|---|---|
 | `/lets-work` | always first: a new work, or new material for one | what you already have (Notion, Jira, issues, files) | `work.md`, imported documents |
 | `/work-status` | you come back, or want to know what is next | frontmatter of every document | nothing |
+| `/to-compact` | the session is getting heavy: save, `/clear`, then `resume` | the conversation, the scope's frontmatter | `compact.md` beside the ticket or the work |
 | `/to-research` | first, to find out what is true before deciding (a spike) | the sources you point at | `sources.md`, `research.md` |
 | `/to-rfc` | the problem needs shaping, or reviewers commented on the RFC | `research.md`, `sources.md` | `rfc.md`, `rfc.log.md`, `rfc-reviews/R<n>/` |
 | `/to-specs` | the direction is known and needs detail | RFC, sources | `specs/INDEX.md`, one spec and one log each |
@@ -141,6 +142,9 @@ One ticket, from plan to merge:
 /to-subtasks consent-v2 T-001      approve the task list
 /to-build consent-v2 T-001         in the home repo: hands you the worktree command
 /to-build consent-v2 T-001         in the worktree session: tasks run, criteria checked, nothing committed
+/to-compact consent-v2 T-001     the session got long: saves what is in flight, you confirm it
+/clear
+/to-compact resume consent-v2 T-001
 /ship                              your own command: draft PR
 /to-review consent-v2 T-001        once CI is green: round R1
 /to-triage consent-v2 T-001        rule on each item, fixes applied at the end

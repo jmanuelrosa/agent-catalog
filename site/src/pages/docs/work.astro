@@ -84,7 +84,7 @@ const stages = [
 
 <Docs
   title="Work"
-  description="A file-backed workflow from RFC to merged pull request: eleven small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
+  description="A file-backed workflow from RFC to merged pull request: twelve small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
   intro="Long work outlives a session. Every time a conversation is compacted or restarted, the reasons behind a decision go first. The work bundle keeps each step in local files instead: what was read, what you answered and why, what was built, what a review found and how you ruled on it."
 >
   <h2>The idea</h2>
@@ -127,6 +127,7 @@ const stages = [
       <tr><td>Job, tickets already in Jira</td><td>The Jira keys</td><td><code>/to-tickets</code> challenges them</td></tr>
       <tr><td>Open source, an issue you will fix</td><td>The issue URL</td><td><code>/to-tickets</code>, <code>/to-subtasks</code></td></tr>
       <tr><td>A session you are coming back to</td><td>Nothing: run <code>/work-status my-id</code></td><td>Whatever it names as next</td></tr>
+      <tr><td>A session that has grown too long</td><td>Nothing: run <code>/to-compact my-id</code>, then <code>/clear</code></td><td><code>/to-compact resume my-id</code></td></tr>
     </tbody>
   </table>
   <p>
