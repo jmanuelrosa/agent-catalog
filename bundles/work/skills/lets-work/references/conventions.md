@@ -48,6 +48,7 @@ A product repo's hooks and settings apply only to a session started in it, so a 
   .archive/                    closed works, moved here by to-archive
   <work-id>/
     work.md                    title, status, created date, what was imported
+    compact.md                 in-flight state of a work-level session, from to-compact
     sources.md                 the single evidence file, append-only
     research.md                what the sources establish, current state
     glossary.md                terms settled during interviews
@@ -65,6 +66,7 @@ A product repo's hooks and settings apply only to a session started in it, so a 
         ticket.md
         ticket.log.md
         tasks.md
+        compact.md             in-flight state of a session on this ticket, from to-compact
         reviews/
           R1/round.md
           R2/round.md
@@ -103,6 +105,7 @@ Status values:
 - RFC, spec and ticket also take `imported`: brought in by `lets-work` and not yet challenged by its owning skill.
 - Task: `todo`, `in-progress`, `done`, `blocked`.
 - Review round: `open`, `triaged`, `fixed`.
+- Compact: `open`, `resumed`.
 
 ## The rules
 
