@@ -24,10 +24,10 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 For each repo of the ticket that has tasks:
 
 1. Settle the branch name with the user, in the shape the conventions give, and record it in the ticket's `branch` field.
-2. Run this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, and keep the path it prints as that repo's worktree. Rerunning it returns the existing worktree, so a resumed ticket reuses its tree.
+2. Create it with `work-worktree <checkout> <name> <branch>` when `command -v work-worktree` finds it, else this skill's `scripts/new-worktree.sh` by absolute path with the same arguments. `work-worktree` is that script installed where no sandbox can write, and every harness runs it outside its sandbox only when it is called bare: absolute paths as arguments, no `cd`, no environment assignment, pipe, redirection or substitution. Keep the path it prints as that repo's worktree. Rerunning it returns the existing worktree, so a resumed ticket reuses its tree.
 3. Read the repo's own `AGENTS.md` or `CLAUDE.md` from the worktree. This session did not start there, so those instructions are not loaded, and neither are the repo's hooks or settings.
 
-When the script fails because a write is refused, the sandbox does not cover that checkout's git metadata (a product repo outside the home repo, or a harness that grants only the start directory): [hand off](#hand-off) that repo and build the others.
+When the command fails, create nothing another way: no `git branch`, `git switch -c` or `git worktree add` by hand, since a branch cut from a stale local checkout is worse than none. Report its error, then [hand off](#hand-off) that repo and build the others.
 
 ## Hand off
 

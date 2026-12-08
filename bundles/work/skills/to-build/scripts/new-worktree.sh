@@ -1,9 +1,15 @@
 #!/bin/bash
-# Creates the worktree one ticket is built in, for an agent session that then starts inside it.
+# Creates the worktree one ticket is built in.
 #
-# Runs in the user's terminal, outside any agent sandbox: a sandboxed session may write only
-# its own repository's git metadata, so a session in the home repo cannot create a worktree in
-# a product repo.
+# A sandboxed session cannot run it: the fetch needs the SSH keys the sandbox hides, and the
+# checkout writes lockfiles the sandbox refuses. So it runs either in the user's terminal, or
+# as `work-worktree`, a copy the user's machine installs where no sandbox can write and which
+# every harness runs outside its sandbox when called by that bare name.
+#
+# Under that name an agent drives it unsandboxed, so it narrows to plain git: it never hands
+# off to wt (which installs dependencies and so runs package scripts), refuses --grant (which
+# widens a later Pi session's sandbox), refuses a checkout whose own git config names a program
+# git would run, and runs git with hooks and fsmonitor off.
 #
 # The worktree lands at <main-checkout>/.worktrees/<name>, on <branch> cut from the fetched
 # default branch with no upstream; a branch that already exists is checked out as it is.
@@ -35,6 +41,8 @@ repo=$1 name=$2 branch=$3
 shift 3
 base=
 grants=()
+unsandboxed=false
+[ "$(basename "$0")" = work-worktree ] && unsandboxed=true
 while [ $# -gt 0 ]; do
   case $1 in
     --base)
@@ -44,6 +52,10 @@ while [ $# -gt 0 ]; do
       ;;
     --grant)
       [ $# -ge 2 ] || usage
+      if $unsandboxed; then
+        echo "--grant is refused under work-worktree; pass it from your own terminal" >&2
+        exit 2
+      fi
       case $2 in
         /*) grants+=("${2%/}") ;;
         *)
@@ -64,17 +76,30 @@ case $name in
     ;;
 esac
 
-common=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)
+git_() {
+  git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.ext.allow=never \
+    -c submodule.recurse=false -c fetch.recurseSubmodules=false "$@"
+}
+
+common=$(git_ -C "$repo" rev-parse --path-format=absolute --git-common-dir)
 if [ "$(basename "$common")" != .git ]; then
   echo "not a checkout with a .git directory: $repo" >&2
   exit 2
 fi
 main=$(dirname "$common")
+
+if $unsandboxed; then
+  runs_program='^(core\.(sshcommand|gitproxy|askpass)|credential\..*|filter\..*|remote\..*\.(uploadpack|receivepack))$'
+  if keys=$(git_ -C "$main" config --local --includes --name-only --list | grep -iE "$runs_program"); then
+    echo "refusing to run git outside the sandbox: $main's own config sets ${keys//$'\n'/ }; run new-worktree.sh from your own terminal" >&2
+    exit 2
+  fi
+fi
 target=$main/.worktrees/$name
 registry=${XDG_STATE_HOME:-$HOME/.local/state}/worktrees/repos
 
 exists() {
-  git -C "$main" worktree list --porcelain | grep -qxF "worktree $target"
+  grep -qxF "worktree $target" <<<"$(git_ -C "$main" worktree list --porcelain)"
 }
 
 wt_supports_nested() {
@@ -91,7 +116,7 @@ grant_pi() {
   local pi=$target/.pi file writes allows=
   local files=(sandbox.json extensions/pi-permission-system/config.json)
   for file in "${files[@]}"; do
-    if git -C "$target" ls-files --error-unmatch ".pi/$file" >/dev/null 2>&1; then
+    if git_ -C "$target" ls-files --error-unmatch ".pi/$file" >/dev/null 2>&1; then
       echo "the repo tracks .pi/$file, so no Pi grant was written; add $(printf '%s ' "${grants[@]}")by hand" >&2
       return 0
     fi
@@ -108,26 +133,29 @@ grant_pi() {
 }
 
 if ! exists; then
-  if ! git -C "$main" check-ignore -q ".worktrees/$name"; then
+  if ! git_ -C "$main" check-ignore -q ".worktrees/$name"; then
     mkdir -p "$common/info"
     printf '.worktrees/\n' >>"$common/info/exclude"
   fi
 
-  if [ -z "$base" ] && wt_supports_nested; then
+  if [ -z "$base" ] && ! $unsandboxed && wt_supports_nested; then
     # shellcheck disable=SC2016 # $argv is fish's, expanded by fish
     fish -c 'cd $argv[1]; and wt add --nested --branch $argv[2] $argv[3]' "$main" "$branch" "$name" >&2
   else
     if [ -z "$base" ]; then
-      git -C "$main" fetch --quiet origin >&2
-      if ! base=$(git -C "$main" symbolic-ref --quiet --short refs/remotes/origin/HEAD); then
+      if ! git_ -C "$main" fetch --quiet origin >&2; then
+        echo "could not fetch origin, so no branch or worktree was created" >&2
+        exit 1
+      fi
+      if ! base=$(git_ -C "$main" symbolic-ref --quiet --short refs/remotes/origin/HEAD); then
         echo "origin has no default branch recorded; pass --base <ref>" >&2
         exit 2
       fi
     fi
-    if git -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
-      git -C "$main" worktree add --quiet "$target" "$branch" >&2
+    if git_ -C "$main" show-ref --verify --quiet "refs/heads/$branch"; then
+      git_ -C "$main" worktree add --quiet "$target" "$branch" >&2
     else
-      git -C "$main" worktree add --quiet --no-track -b "$branch" "$target" "$base" >&2
+      git_ -C "$main" worktree add --quiet --no-track -b "$branch" "$target" "$base" >&2
     fi
   fi
 

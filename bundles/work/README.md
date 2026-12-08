@@ -111,7 +111,8 @@ Closed work moves to `.work/.archive/`; nothing is ever deleted.
 
 Code is built elsewhere: each ticket gets a worktree per repo at `<product-repo>/.worktrees/<work-id>-<ticket-id>/`.
 Run from the home repo, `/to-build` creates it and builds there, reading the product repo's own instructions (its hooks do not run).
-When the sandbox cannot write that product repo's git metadata, as for a repo outside the home repo, it hands you one command instead that creates the worktree from your terminal and starts a new session inside it.
+It creates the worktree through `work-worktree`, a copy of its script your machine installs outside every sandbox, since a sandboxed fetch has no SSH keys and a sandboxed checkout cannot write lockfiles.
+Where `work-worktree` is missing or fails, it hands you one command instead that creates the worktree from your terminal and starts a new session inside it.
 The worktree stays until its branch lands.
 
 ## A worked example
@@ -140,8 +141,7 @@ One ticket, from plan to merge:
 
 ```text
 /to-subtasks consent-v2 T-001      approve the task list
-/to-build consent-v2 T-001         in the home repo: hands you the worktree command
-/to-build consent-v2 T-001         in the worktree session: tasks run, criteria checked, nothing committed
+/to-build consent-v2 T-001         in the home repo: worktree created, tasks run, criteria checked, nothing committed
 /to-compact consent-v2 T-001     the session got long: saves what is in flight, you confirm it
 /clear
 /to-compact resume consent-v2 T-001
