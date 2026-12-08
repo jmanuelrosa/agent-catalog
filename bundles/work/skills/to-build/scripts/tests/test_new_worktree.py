@@ -72,9 +72,9 @@ def repo(tmp_path, env, monkeypatch):
     return Path(os.path.realpath(clone))
 
 
-def run(env, *args, check=True):
+def run(env, *args, check=True, script=SCRIPT):
     result = subprocess.run(
-        [str(SCRIPT), *map(str, args)], capture_output=True, text=True, env=env
+        [str(script), *map(str, args)], capture_output=True, text=True, env=env
     )
     if check:
         assert result.returncode == 0, result.stderr
@@ -186,3 +186,62 @@ def test_a_relative_grant_is_refused(repo, env):
     result = run(env, repo, "w-t-014", "fix/rel", "--grant", "relative/dir", check=False)
 
     assert result.returncode == 2
+
+
+@pytest.fixture
+def installed(tmp_path):
+    """The copy a harness runs outside its sandbox, which knows itself by this name."""
+    directory = tmp_path / "installed"
+    directory.mkdir()
+    copy = directory / "work-worktree"
+    copy.write_bytes(SCRIPT.read_bytes())
+    copy.chmod(0o755)
+    return copy
+
+
+def test_the_installed_copy_never_hands_off_to_wt(repo, env, tmp_path, installed):
+    env = {**env, "STUB_WT": "yes"}
+
+    path = Path(run(env, repo, "w-t-020", "feature/agent", script=installed).stdout.strip())
+
+    assert git(path, "branch", "--show-current") == "feature/agent"
+    assert not (tmp_path / "fish.log").exists()
+
+
+def test_the_installed_copy_refuses_a_grant(repo, env, tmp_path, installed):
+    result = run(env, repo, "w-t-021", "fix/pi", "--grant", tmp_path / "root", check=False, script=installed)
+
+    assert result.returncode == 2
+    assert not (repo / ".worktrees").exists()
+
+
+@pytest.mark.parametrize("key", ["core.sshCommand", "filter.evil.smudge", "credential.helper", "remote.origin.uploadpack"])
+def test_the_installed_copy_refuses_a_checkout_whose_config_runs_a_program(repo, env, installed, key):
+    git(repo, "config", key, "touch pwned")
+
+    result = run(env, repo, "w-t-022", "fix/x", check=False, script=installed)
+
+    assert result.returncode == 2
+    assert key.lower() in result.stderr.lower()
+    assert not (repo / ".worktrees").exists()
+
+
+def test_the_installed_copy_runs_no_hook(repo, env, tmp_path, installed):
+    marker = tmp_path / "hook-ran"
+    hook = repo / ".git" / "hooks" / "post-checkout"
+    hook.write_text(f"#!/bin/sh\ntouch {marker}\n")
+    hook.chmod(0o755)
+
+    run(env, repo, "w-t-023", "fix/x", script=installed)
+
+    assert not marker.exists()
+
+
+def test_a_failed_fetch_creates_nothing(repo, env):
+    git(repo, "remote", "set-url", "origin", str(repo.parent / "missing.git"))
+
+    result = run(env, repo, "w-t-024", "fix/x", check=False)
+
+    assert result.returncode == 1
+    assert "no branch or worktree was created" in result.stderr
+    assert git(repo, "branch", "--list", "fix/x") == ""

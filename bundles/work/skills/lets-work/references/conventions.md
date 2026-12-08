@@ -28,13 +28,14 @@ When the home repo is a git repository, the root is tracked by it, so work docum
 ## Worktrees
 
 Code is built in one worktree per ticket and repo, never in a main checkout.
-The home repo's session creates the worktree and builds in it when its sandbox can write that repo's git metadata, which holds for a product repo kept inside the home repo.
-Otherwise it hands the user a command that creates the worktree and starts a session inside it, since a sandboxed session may write only the git metadata under its start directory.
+The home repo's session creates the worktree and builds in it.
+Creating one needs what a sandbox withholds (the SSH keys for the fetch, and lockfile writes for the checkout), so the session calls `work-worktree`, which the user's machine installs outside every sandbox and every harness exempts by that bare name.
+Where it is not installed, or it fails, the session hands the user a command that creates the worktree and starts a session inside it.
 A product repo's hooks and settings apply only to a session started in it, so a build from the home repo reads the repo's instruction file itself and goes without its hooks.
 
 - **Path**: `<main-checkout>/.worktrees/<work-id>-<ticket-id>/`, lowercase, for example `.worktrees/consent-v2-t-001/`.
 - **Branch**: `<type>/<external-key>-<slug>`, or `<type>/<slug>` when the ticket has no external key. The type is `feature`, `fix` or `chore` for a ticket of type `feature`, `bug` or `chore`, and the slug is the ticket's. It goes in the ticket's `branch` field once the user agrees to it.
-- **Created** by `to-build`'s `scripts/new-worktree.sh <checkout> <name> <branch>`, run by the home repo's session, or by the user in their own terminal on a hand-off. It cuts the branch from the fetched default branch, makes git ignore `.worktrees/`, prints the worktree path, and returns the existing one when run again.
+- **Created** by `to-build`'s `scripts/new-worktree.sh <checkout> <name> <branch>`, run by the home repo's session as `work-worktree`, or by the user in their own terminal on a hand-off. Under that name it runs plain git with hooks off, never installs dependencies and refuses `--grant`. It cuts the branch from the fetched default branch, makes git ignore `.worktrees/`, prints the worktree path, and returns the existing one when run again.
 - **Started**, on a hand-off, with the home repo reachable, always with `WORK_ROOT` set to the root, since a product repository outside the home repo cannot find it by walking up:
   - **Claude Code**: `--add-dir <home repo>`, which loads the home repo's skills and lets the sandbox write the root and anything else under the home repo.
   - **Pi**: `--skill <home repo>/.agents/skills` for the skills, and `new-worktree.sh --grant <root>`, which writes the worktree's own Pi sandbox and permission config so the root is writable. Pi asks once to trust the new worktree, and applies that config only when the user says yes.

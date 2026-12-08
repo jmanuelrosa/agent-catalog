@@ -55,7 +55,7 @@
     },
     {
       "name": "decision-judge",
-      "global": true,
+      "global": false,
       "groups": [
         "engineering",
         "architecture",
