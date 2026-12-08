@@ -1,0 +1,227 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jmanuelrosa/kura/main/docs/schemas/signals.schema.json",
+  "version": 1,
+  "gates": [
+    "gcp",
+    "aws",
+    "k6"
+  ],
+  "rules": [
+    {
+      "tags": [
+        "gcp",
+        "infrastructure"
+      ],
+      "files": [
+        "cloudbuild.yaml",
+        "app.yaml",
+        ".gcloudignore"
+      ]
+    },
+    {
+      "tags": [
+        "gcp",
+        "infrastructure"
+      ],
+      "contains": {
+        "files": [
+          "*.tf"
+        ],
+        "pattern": "provider\\s+\"google(-beta)?\""
+      }
+    },
+    {
+      "tags": [
+        "gcp"
+      ],
+      "dependencies": {
+        "npm": [
+          "@google-cloud/*",
+          "firebase-admin"
+        ],
+        "pypi": [
+          "google-cloud-*",
+          "firebase-admin"
+        ],
+        "go": [
+          "cloud.google.com/go*"
+        ]
+      }
+    },
+    {
+      "tags": [
+        "aws",
+        "infrastructure"
+      ],
+      "files": [
+        "cdk.json",
+        "samconfig.toml",
+        "serverless.yml"
+      ]
+    },
+    {
+      "tags": [
+        "aws",
+        "infrastructure"
+      ],
+      "contains": {
+        "files": [
+          "*.tf"
+        ],
+        "pattern": "provider\\s+\"aws\""
+      }
+    },
+    {
+      "tags": [
+        "aws"
+      ],
+      "dependencies": {
+        "npm": [
+          "@aws-sdk/*",
+          "aws-cdk-lib"
+        ],
+        "pypi": [
+          "boto3",
+          "aws-cdk-lib"
+        ],
+        "go": [
+          "github.com/aws/aws-sdk-go*"
+        ],
+        "cargo": [
+          "aws-sdk-*"
+        ]
+      }
+    },
+    {
+      "tags": [
+        "infrastructure"
+      ],
+      "files": [
+        "*.tf",
+        "Pulumi.yaml",
+        "Chart.yaml",
+        "kustomization.yaml",
+        "helmfile.yaml"
+      ]
+    },
+    {
+      "tags": [
+        "deployment"
+      ],
+      "files": [
+        "Dockerfile",
+        "docker-compose*.yml",
+        "compose.yaml",
+        "wrangler.toml",
+        "wrangler.jsonc",
+        "fly.toml",
+        "vercel.json",
+        "netlify.toml",
+        "Procfile"
+      ]
+    },
+    {
+      "tags": [
+        "ai"
+      ],
+      "dependencies": {
+        "npm": [
+          "@anthropic-ai/*",
+          "openai",
+          "ai",
+          "@ai-sdk/*",
+          "langchain",
+          "@langchain/*"
+        ],
+        "pypi": [
+          "anthropic",
+          "openai",
+          "langchain*",
+          "llama-index*",
+          "litellm"
+        ]
+      }
+    },
+    {
+      "tags": [
+        "data"
+      ],
+      "dependencies": {
+        "pypi": [
+          "pandas",
+          "polars",
+          "dbt-core",
+          "apache-airflow",
+          "pyspark",
+          "duckdb"
+        ]
+      }
+    },
+    {
+      "tags": [
+        "data"
+      ],
+      "files": [
+        "dbt_project.yml"
+      ]
+    },
+    {
+      "tags": [
+        "k6",
+        "performance"
+      ],
+      "dependencies": {
+        "npm": [
+          "k6",
+          "@types/k6"
+        ]
+      }
+    },
+    {
+      "tags": [
+        "k6",
+        "performance"
+      ],
+      "contains": {
+        "files": [
+          "*.js",
+          "*.ts"
+        ],
+        "pattern": "from\\s+['\"]k6(/[a-z]+)?['\"]"
+      }
+    }
+  ],
+  "implied": {
+    "gcp": [
+      "devops"
+    ],
+    "aws": [
+      "devops"
+    ],
+    "infrastructure": [
+      "devops"
+    ],
+    "deployment": [
+      "devops"
+    ]
+  },
+  "focus_only": [
+    "pm",
+    "product",
+    "marketing",
+    "marketer",
+    "seo",
+    "writer",
+    "writing",
+    "research",
+    "learning",
+    "idea-refinement",
+    "tasks",
+    "qa",
+    "quality",
+    "prompt engineering",
+    "addy:product-01",
+    "addy:product-02",
+    "addy:product-03"
+  ]
+}
