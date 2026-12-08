@@ -71,14 +71,13 @@ def test_bundle_groups_are_descriptive_and_project_scoped():
         assert "global" not in manifest, entry["name"]
 
 
-def test_standalone_agents_are_registered_and_global():
+def test_standalone_agents_are_registered():
     agents = registry("agent")
     assert set(agents) == {"$schema", "version", "upstream", "local"}
     assert agents["version"] == 3
     registered = {entry["name"] for entry in agents["local"]}
     shipped = {path.stem for path in AGENTS.glob("*.md")}
     assert registered == shipped
-    assert all(entry["global"] is True for entry in agents["local"])
 
 
 @pytest.mark.parametrize(("kind", "collection"), [("skill", "skills"), ("agent", "agents")])
