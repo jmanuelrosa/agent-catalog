@@ -62,8 +62,16 @@ def test_the_readme_attribution_table_is_current():
     assert result.returncode == 0, result.stderr
 
 
+def in_this_checkout(path):
+    """A worktree nested under the root is another checkout, at another commit."""
+    relative = path.relative_to(ROOT)
+    return ".git" not in relative.parts and not any(
+        (ROOT / parent / ".git").exists() for parent in relative.parents if parent != Path(".")
+    )
+
+
 def dotkit_links():
-    return sorted(path for path in ROOT.glob("**/dotkit") if path.is_symlink())
+    return sorted(path for path in ROOT.glob("**/dotkit") if path.is_symlink() and in_this_checkout(path))
 
 
 def test_every_dotkit_link_resolves_to_the_catalog_copy():
@@ -111,6 +119,6 @@ def test_no_suite_written_here_is_missing_from_pytest_ini():
     listed = {ROOT / root for root in suite_roots()}
     found = {
         path.parent for path in ROOT.glob("**/tests/test_*.py")
-        if not is_upstream(path) and ".git" not in path.parts
+        if not is_upstream(path) and in_this_checkout(path)
     }
     assert sorted(str(p.relative_to(ROOT)) for p in found - listed) == []
