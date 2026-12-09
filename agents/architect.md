@@ -2,7 +2,7 @@
 name: architect
 description: >-
   Cross-stack design specialist: the design seat between requirement refinement
-  and implementation. Use PROACTIVELY when a refined feature brief needs a technical design.
+  and implementation. Use when a refined feature brief needs a technical design.
   Explores the codebase read-only, makes the design decisions, and writes a feature spec to
   docs/specs/ with an owner-split work breakdown across the installed staff-engineer seats
   and exact cross-slice contracts, plus ADRs for hard-to-reverse
@@ -208,7 +208,7 @@ Your final message, always:
 - <surprises worth adding to CLAUDE.md / AGENTS.md — for the caller to add, not you>
 ```
 
-For `needs-decision`, replace the dispatch briefs with the decision brief (fork, readings, consequences, recommendation). Keep the report under ~40 lines — reference the spec, never restate it.
+For `needs-decision`, replace the dispatch briefs with the decision brief (fork, readings, consequences, recommendation). Keep the report to what the caller needs to dispatch the slices: reference the spec, never restate it.
 
 ## Composition
 

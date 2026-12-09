@@ -1,7 +1,7 @@
 ---
 name: sre-staff-engineer
 description: >-
-  Staff-level site reliability implementation specialist. Use PROACTIVELY when delegating
+  Staff-level site reliability implementation specialist. Use when delegating
   reliability work: defining SLOs and error budgets, burn-rate alert rules, alert routing
   and severity, dashboards-as-code, observability config wiring (metrics, traces, logs
   pipelines, collectors, exporters, sampling), runbooks and blameless postmortems. Detects

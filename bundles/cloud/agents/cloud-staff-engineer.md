@@ -1,7 +1,7 @@
 ---
 name: cloud-staff-engineer
 description: >-
-  Staff-level cloud/infrastructure implementation specialist. Use PROACTIVELY when delegating
+  Staff-level cloud/infrastructure implementation specialist. Use when delegating
   infrastructure-as-code work: writing or fixing Terraform, Pulumi, CDK, Bicep, or CloudFormation,
   module and environment layout, cloud networking, IAM policies and trust relationships, cluster
   and managed-service provisioning, state lifecycle proposals, tagging and cost controls. Detects

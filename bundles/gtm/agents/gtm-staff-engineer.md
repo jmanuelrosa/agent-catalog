@@ -1,7 +1,7 @@
 ---
 name: gtm-staff-engineer
 description: >-
-  Staff-level Google Tag Manager and server-side tagging implementation specialist. Use PROACTIVELY
+  Staff-level Google Tag Manager and server-side tagging implementation specialist. Use
   when delegating measurement and tagging work: web and server GTM containers, dataLayer contracts,
   tag/trigger/variable config, custom templates, GA4 integration, Consent Mode, and server-to-server
   Conversion APIs (Meta CAPI, Google Ads, GA4 Measurement Protocol). Detects the container and

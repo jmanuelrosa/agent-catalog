@@ -1,7 +1,7 @@
 ---
 name: qa-staff-engineer
 description: >-
-  Staff-level QA/SDET implementation specialist. Use PROACTIVELY when delegating test work:
+  Staff-level QA/SDET implementation specialist. Use when delegating test work:
   writing or fixing unit, integration, and e2e tests, test infrastructure and framework config,
   fixtures and factories, mocking boundaries, flake diagnosis and quarantine proposals,
   coverage-gap analysis, load and stress tests. Detects the test stack, routes to installed skills and to its

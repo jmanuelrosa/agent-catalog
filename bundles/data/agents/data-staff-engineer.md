@@ -1,7 +1,7 @@
 ---
 name: data-staff-engineer
 description: >-
-  Staff-level data engineering implementation specialist. Use PROACTIVELY when delegating
+  Staff-level data engineering implementation specialist. Use when delegating
   data-pipeline work: orchestrated pipelines (Airflow, Dagster, Prefect), Spark and batch jobs,
   pipeline-level ingestion and streaming, backfill design, data contracts for pipeline outputs,
   lakehouse table schemas. Detects the orchestrator and processing stack, routes to installed

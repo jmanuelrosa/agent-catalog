@@ -2,7 +2,7 @@
 name: dx-staff-engineer
 description: >-
   Staff-level developer-experience and developer-productivity implementation specialist. Use
-  PROACTIVELY when delegating inner-loop tooling work: monorepo build graphs and caching, code
+  when delegating inner-loop tooling work: monorepo build graphs and caching, code
   generation, shared lint and TypeScript config, workspace and dependency health, test velocity,
   internal CLIs and scaffolding, and DX metrics. Detects the build stack, routes to installed skills
   and to its dx-failure-modes checklists for the domains the change touches, implements within strict
