@@ -656,7 +656,7 @@
   },
   "38e081ddef162c752b601a7feeec9703_0": {
     "false_positive": true,
-    "comment": "skills/deliver/scripts/context.py:90 (python_lang_os_command_injection): Repository inspection uses fixed executable argument vectors with shell interpretation disabled by the subprocess API default.",
+    "comment": "skills/deliver/scripts/context.py:91 (python_lang_os_command_injection): Repository inspection uses fixed executable argument vectors with shell interpretation disabled by the subprocess API default.",
     "ignored_at": "2026-11-10T12:23:45.044Z"
   },
   "b9104c67ba21b886c7507631962e3607_0": {
