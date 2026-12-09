@@ -31,7 +31,9 @@ When the command fails, create nothing another way: no `git branch`, `git switch
 
 ## Hand off
 
-1. Give the user one command, in their shell's syntax, that runs this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path, changes into the path it prints, and starts the same agent there as the conventions describe, on this skill with `<work-id> <ticket-id>`. From a POSIX shell, for Claude Code:
+1. Give the user the command that creates the worktree, one line per repo: this skill's `scripts/new-worktree.sh <checkout> <name> <branch>` by absolute path with nothing around it, so it runs the same in fish, a POSIX shell and the harness's `!` prefix.
+2. Build the other repos meanwhile. When the user says it has run, run step 2 of [open the worktrees](#open-the-worktrees) again: it returns the worktree they made without fetching, and this session builds that repo too.
+3. Only when the user asks for a repo to be built in parallel by its own session, give instead one command that creates the worktree, changes into it and starts the same agent there as the conventions describe, on this skill with `<work-id> <ticket-id>`, and leave that repo's tasks to that session. It is for the user's terminal, never the `!` prefix, which must not start a nested session. Its `"$(...)"` and leading assignment parse in fish and in a POSIX shell alike. For Claude Code:
 
    ```sh
    cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch>)" && WORK_ROOT=<root> claude --add-dir <home-repo> '/to-build <work-id> <ticket-id>'
@@ -42,8 +44,6 @@ When the command fails, create nothing another way: no `git branch`, `git switch
    ```sh
    cd "$(<skill-dir>/scripts/new-worktree.sh <checkout> <name> <branch> --grant <root>)" && WORK_ROOT=<root> pi --skill <home-repo>/.agents/skills '/skill:to-build <work-id> <ticket-id>'
    ```
-
-2. Leave that repo's tasks to the session the command starts.
 
 ## Run the tasks
 

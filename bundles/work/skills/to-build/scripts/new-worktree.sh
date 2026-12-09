@@ -1,7 +1,7 @@
 #!/bin/bash
 # Creates the worktree one ticket is built in.
 #
-# A sandboxed session cannot run it: the fetch needs the SSH keys the sandbox hides, and the
+# A sandboxed session cannot run it: the fetch needs credentials the sandbox hides, and the
 # checkout writes lockfiles the sandbox refuses. So it runs either in the user's terminal, or
 # as `work-worktree`, a copy the user's machine installs where no sandbox can write and which
 # every harness runs outside its sandbox when called by that bare name.
@@ -16,6 +16,10 @@
 # Rerunning returns the existing worktree, so a resumed ticket reuses its tree. The main
 # checkout is recorded once in the registry a cleanup hook reads to find landed worktrees.
 # Only the worktree path goes to stdout, so a caller can cd into it.
+#
+# An SSH key does not reliably reach a command an agent runs, so when gh is logged in to
+# origin's host the fetch goes over HTTPS with gh's credential helper instead, for that one
+# command and with nothing written to any config, the way deliver pushes.
 #
 # When the user's fish `wt` function is installed and supports --nested, it creates the
 # worktree instead, at the same path and from the same base, and adds what it adds to every
@@ -98,6 +102,24 @@ fi
 target=$main/.worktrees/$name
 registry=${XDG_STATE_HOME:-$HOME/.local/state}/worktrees/repos
 
+https_fetch=()
+fetch_over_https_with_gh() {
+  local url host
+  url=$(git_ -C "$main" remote get-url origin) || return 0
+  case $url in
+    *://*) host=${url#*://} host=${host#*@} host=${host%%[:/]*} ;;
+    *:*) host=${url%%:*} host=${host#*@} ;;
+    *) return 0 ;;
+  esac
+  command -v gh >/dev/null 2>&1 && gh auth token --hostname "$host" >/dev/null 2>&1 || return 0
+  https_fetch=(
+    -c "url.https://$host/.insteadOf=git@$host:"
+    -c "url.https://$host/.insteadOf=ssh://git@$host/"
+    -c credential.helper=
+    -c "credential.helper=!gh auth git-credential"
+  )
+}
+
 exists() {
   grep -qxF "worktree $target" <<<"$(git_ -C "$main" worktree list --porcelain)"
 }
@@ -143,7 +165,8 @@ if ! exists; then
     fish -c 'cd $argv[1]; and wt add --nested --branch $argv[2] $argv[3]' "$main" "$branch" "$name" >&2
   else
     if [ -z "$base" ]; then
-      if ! git_ -C "$main" fetch --quiet origin >&2; then
+      fetch_over_https_with_gh
+      if ! git_ ${https_fetch[@]+"${https_fetch[@]}"} -C "$main" fetch --quiet origin >&2; then
         echo "could not fetch origin, so no branch or worktree was created" >&2
         exit 1
       fi

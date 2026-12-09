@@ -29,14 +29,16 @@ When the home repo is a git repository, the root is tracked by it, so work docum
 
 Code is built in one worktree per ticket and repo, never in a main checkout.
 The home repo's session creates the worktree and builds in it.
-Creating one needs what a sandbox withholds (the SSH keys for the fetch, and lockfile writes for the checkout), so the session calls `work-worktree`, which the user's machine installs outside every sandbox and every harness exempts by that bare name.
-Where it is not installed, or it fails, the session hands the user a command that creates the worktree and starts a session inside it.
+Creating one needs what a sandbox withholds (credentials for the fetch, and lockfile writes for the checkout), so the session calls `work-worktree`, which the user's machine installs outside every sandbox and every harness exempts by that bare name.
+It fetches over HTTPS with `gh`'s credential helper when `gh` is logged in to the remote's host, as `deliver` pushes, since an SSH key does not reliably reach a command an agent runs.
+Where it is not installed, or it fails, the session hands the user the command that only creates the worktree, and builds in it from the same session once it exists.
+A separate session inside a worktree is for building a repo in parallel, and only when the user asks for one.
 A product repo's hooks and settings apply only to a session started in it, so a build from the home repo reads the repo's instruction file itself and goes without its hooks.
 
 - **Path**: `<main-checkout>/.worktrees/<work-id>-<ticket-id>/`, lowercase, for example `.worktrees/consent-v2-t-001/`.
 - **Branch**: `<type>/<external-key>-<slug>`, or `<type>/<slug>` when the ticket has no external key. The type is `feature`, `fix` or `chore` for a ticket of type `feature`, `bug` or `chore`, and the slug is the ticket's. `to-build` derives it and records it in the ticket's `branch` field, asking the user only when the ticket does not settle the type or slug.
 - **Created** by `to-build`'s `scripts/new-worktree.sh <checkout> <name> <branch>`, run by the home repo's session as `work-worktree`, or by the user in their own terminal on a hand-off. Under that name it runs plain git with hooks off, never installs dependencies and refuses `--grant`. It cuts the branch from the fetched default branch, makes git ignore `.worktrees/`, prints the worktree path, and returns the existing one when run again.
-- **Started**, on a hand-off, with the home repo reachable, always with `WORK_ROOT` set to the root, since a product repository outside the home repo cannot find it by walking up:
+- **Started** in its own session, only for a parallel build, with the home repo reachable, always with `WORK_ROOT` set to the root, since a product repository outside the home repo cannot find it by walking up:
   - **Claude Code**: `--add-dir <home repo>`, which loads the home repo's skills and lets the sandbox write the root and anything else under the home repo.
   - **Pi**: `--skill <home repo>/.agents/skills` for the skills, and `new-worktree.sh --grant <root>`, which writes the worktree's own Pi sandbox and permission config so the root is writable. Pi asks once to trust the new worktree, and applies that config only when the user says yes.
   - **Another harness**: it needs the home repo's skills and the root writable; name what is missing rather than working around it.

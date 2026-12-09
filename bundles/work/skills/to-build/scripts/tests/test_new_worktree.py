@@ -4,7 +4,7 @@ Every case runs against a local bare origin, with git's global and system config
 replaced, so neither the user's identity nor their global ignore reaches the test.
 A stub `fish` first on PATH stands in for the user's `wt`: it answers the --nested
 probe with STUB_WT and plays `wt add --nested` with plain git, so no case depends on
-whether this machine has fish or wt.
+whether this machine has fish or wt. A stub `gh` is logged in only when STUB_GH is yes.
 """
 
 import json
@@ -22,6 +22,10 @@ case "$2" in
 esac
 printf '%s\\n' "$@" > "$STUB_LOG"
 git -C "$3" worktree add --quiet --no-track -b "$4" "$3/.worktrees/$5" origin/main
+"""
+
+GH_STUB = """#!/bin/sh
+[ "$1 $2" = "auth token" ] && [ "$STUB_GH" = yes ]
 """
 
 
@@ -42,6 +46,7 @@ def env(tmp_path):
         "XDG_STATE_HOME": str(tmp_path / "state"),
         "PATH": f"{stub_dir(tmp_path)}{os.pathsep}{os.environ['PATH']}",
         "STUB_WT": "no",
+        "STUB_GH": "no",
         "STUB_LOG": str(tmp_path / "fish.log"),
     }
 
@@ -52,6 +57,9 @@ def stub_dir(tmp_path):
     fish = directory / "fish"
     fish.write_text(FISH_STUB)
     fish.chmod(0o755)
+    gh = directory / "gh"
+    gh.write_text(GH_STUB)
+    gh.chmod(0o755)
     return directory
 
 
@@ -245,3 +253,21 @@ def test_a_failed_fetch_creates_nothing(repo, env):
     assert result.returncode == 1
     assert "no branch or worktree was created" in result.stderr
     assert git(repo, "branch", "--list", "fix/x") == ""
+
+@pytest.mark.parametrize("origin", ["git@host.invalid:team/repo.git", "ssh://git@host.invalid/team/repo.git"])
+def test_an_ssh_origin_is_fetched_over_https_when_gh_is_logged_in_to_its_host(repo, env, origin):
+    git(repo, "remote", "set-url", "origin", origin)
+
+    result = run({**env, "STUB_GH": "yes"}, repo, "w-t-025", "fix/x", check=False)
+
+    assert result.returncode == 1
+    assert "https://host.invalid/team/repo.git" in result.stderr
+
+
+def test_an_ssh_origin_keeps_ssh_when_gh_is_not_logged_in(repo, env):
+    git(repo, "remote", "set-url", "origin", "git@host.invalid:team/repo.git")
+
+    result = run(env, repo, "w-t-026", "fix/x", check=False)
+
+    assert result.returncode == 1
+    assert "https://host.invalid" not in result.stderr
