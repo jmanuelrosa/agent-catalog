@@ -25,6 +25,7 @@ For each criterion, in order:
 
 `unverifiable` is for a criterion whose method cannot be carried out here (a missing credential, a service that is not running, a method too vague to execute).
 Say what was missing; never guess a verdict.
+When the method is a command that would settle it outside your limits (an install first, a running service, a container), give that command too, exactly as it would be run, starting with `cd <absolute repo path>`.
 
 ## Boundaries
 
@@ -40,6 +41,7 @@ Return only this, one block per criterion:
 AC-<n>: <met | not-met | unverifiable>
 method: <what you ran or traced>
 evidence: <the decisive output lines, or file:line references, at most five lines>
+run: <unverifiable only: the commands that would settle it, from cd <absolute repo path>, or none>
 ```
 
 End with one line: `summary: <met>/<total> met, <not-met> not met, <unverifiable> unverifiable`.

@@ -76,7 +76,7 @@ When every task of the ticket is `done`:
 1. Re-hash every lock; a changed one is handled as in [Run the tasks](#run-the-tasks) before anything is checked.
 2. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree. It did not write the code, so it reads the criteria cold.
 3. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict. Write `scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field for each repo: it names the exact tree the evidence holds for, and survives the commit.
-4. A `not-met` criterion becomes a new task for the owning seat, appended to `tasks.md` and run like the others. An `unverifiable` one is reported to the user with what was missing.
+4. A `not-met` criterion becomes a new task for the owning seat, appended to `tasks.md` and run like the others. An `unverifiable` one whose `run` commands this session can carry out in the worktree (installing dependencies, starting a service the repo's compose file defines) is run here, and the checker dispatched again for that criterion. Otherwise it is reported to the user with what was missing and its `run` commands, as the conventions' rule 9 shapes them.
 5. When every box is ticked, set the ticket to `in-review`. Otherwise it stays `in-progress`.
 
 ## Rules
@@ -88,4 +88,4 @@ When every task of the ticket is `done`:
 
 ## Finish
 
-Send a push notification when the harness offers one, then state the tasks run, the criteria met and not met, the files changed per repo, any task still `blocked` with its question and recommendation, and what the user does next: `/deliver` to commit and open a draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.
+Send a push notification when the harness offers one, then state the tasks run, the criteria met and not met, the files changed per repo, any task still `blocked` with its question and recommendation, and what the user does next as commands, per the conventions' rule 9: each repo's worktree path with what is left to run there, `/deliver` to commit and open the draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.
