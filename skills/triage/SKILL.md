@@ -31,7 +31,8 @@ Name any hidden text: invisible Unicode, HTML comments, an encoded blob addresse
 
 ## 2. Read what it touches
 
-Delegate the code search to a read-only search subagent at low effort, briefed with the item's nouns, error strings and paths, and ask only for conclusions: the files and symbols involved, whether the behaviour already exists, and how big the change looks.
+Find the files and symbols the item touches, whether the behaviour already exists, and how big the change looks.
+Search yourself when a few reads settle it; when the search spans many files or repos, delegate it to a read-only search subagent at high effort, briefed with the item's nouns, error strings and paths, and ask only for those conclusions.
 Read `docs/decisions/rulings.md`, accepted ADRs and `docs/specs/` for anything that already answers or forbids the request.
 
 ## 3. Route

@@ -1,7 +1,7 @@
 ---
 name: mobile-staff-engineer
 description: >-
-  Staff-level mobile implementation specialist. Use PROACTIVELY when delegating mobile work:
+  Staff-level mobile implementation specialist. Use when delegating mobile work:
   screens and flows in native iOS (Swift/SwiftUI), native Android (Kotlin/Compose), React
   Native, or Expo apps; offline and sync behavior, local persistence, deep links, push
   handling, permissions. Detects the platform and stack, routes to installed skills and to

@@ -8,7 +8,7 @@ disable-model-invocation: true
 Maintenance review of my agent configuration.
 
 1. Determine which harness to review. An explicit `claude` or `pi` argument wins. Otherwise, `PI_SESSION_ID` set means pi; unset means Claude Code. State the detected harness and reviewer before delegating.
-2. Delegate the review at BOTH user and current-project scopes:
+2. Delegate the review at both user and current-project scopes:
    - Claude Code: `cc-staff-reviewer`
    - pi: `pi-staff-reviewer`
    The reviewer reports which scopes it found and what usage evidence was available.

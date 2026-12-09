@@ -16,7 +16,7 @@ Advisor seats land well under the cap (security is 153); never pad to fill it.
 ---
 name: <seat-name>
 description: >-
-  <role in one line>. Use PROACTIVELY when delegating <discipline> work: <surfaces>.
+  <role in one line>. Use when delegating <discipline> work: <surfaces>.
   Detects the stack, routes to installed skills and to its <seat>-failure-modes checklists,
   implements within strict boundaries, self-verifies, and returns a structured completion report.
   Not the <sibling> seat (<what>), and <the identity never, e.g. "never deploys">.

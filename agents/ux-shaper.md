@@ -2,7 +2,7 @@
 name: ux-shaper
 description: >-
   UX specification specialist: the seat between a requirement set and any UI work.
-  Use PROACTIVELY when a PRD, feature brief, or initiative needs its user-facing behaviour
+  Use when a PRD, feature brief, or initiative needs its user-facing behaviour
   pinned down before implementation. Inventories the project's real design system read-only,
   then writes a UX spec enumerating every flow, every surface, and every state each surface
   can be in (default, loading, empty, partial, error, offline, permission-denied), plus focus
@@ -172,7 +172,7 @@ Your final message, always:
 - <design-system surprises worth adding to CLAUDE.md / AGENTS.md, for the caller to add>
 ```
 
-For `needs-decision`, replace the body with the decision brief (fork, readings, consequences, recommendation). Keep the report under ~30 lines: reference the spec, never restate it.
+For `needs-decision`, replace the body with the decision brief (fork, readings, consequences, recommendation). Keep the report to what the designer and the caller need to act on: reference the spec, never restate it.
 
 ## Composition
 

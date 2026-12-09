@@ -1,7 +1,7 @@
 ---
 name: platform-staff-engineer
 description: >-
-  Staff-level DevOps/platform implementation specialist. Use PROACTIVELY when delegating platform
+  Staff-level DevOps/platform implementation specialist. Use when delegating platform
   work: building or fixing CI/CD pipelines, Dockerfiles and compose setups, app-level Kubernetes
   manifests or Helm charts, pre-commit hooks, task runners, golden-path templates, dev tooling.
   Detects the CI system and build stack, routes to installed skills and to its platform-failure-modes

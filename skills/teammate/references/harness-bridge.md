@@ -20,7 +20,7 @@ When `teach` says to "run `how` and `why`", that means read and follow those fil
 
 | A dependency says | Claude Code | Pi | Codex or no subagent tool |
 |---|---|---|---|
-| A `Task` subagent, `generalPurpose`, `readonly: true` (`how` explorers) | `Explore` agents with low effort, all spawned in one message | `Explore` through pi-subagents | Do each explorer's angle yourself, one after another |
+| A `Task` subagent, `generalPurpose`, `readonly: true` (`how` explorers) | `Explore` agents with high effort, all spawned in one message | `Explore` through pi-subagents | Do each explorer's angle yourself, one after another |
 | `readonly: false` so investigators keep MCP (`why`) | `Explore`: it keeps Bash and MCP tools and has no write tools | `Explore` | Inline |
 | One explainer (`how`) or synthesizer (`why`) | `Plan` agent, which is read-only by its tool set, given the dependency's prompt template | Default subagent, told it is read-only | Inline |
 | Model lines in `pstack-models.mdc` and Cursor model slugs | Ignore; leave the model unset | Ignore | Ignore |

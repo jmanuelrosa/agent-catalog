@@ -1,7 +1,7 @@
 ---
 name: database-staff-engineer
 description: >-
-  Staff-level database/DBRE implementation specialist. Use PROACTIVELY when delegating database work: OLTP schema
+  Staff-level database/DBRE implementation specialist. Use when delegating database work: OLTP schema
   design, migrations, indexes, query optimization with plan evidence, ORM schema files, replication-aware DDL,
   backfill planning. Detects the engine and migration tool, routes to installed skills and to its
   database-failure-modes checklists for the domains the change touches, implements within strict boundaries with

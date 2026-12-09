@@ -1,7 +1,7 @@
 ---
 name: desktop-staff-engineer
 description: >-
-  Staff-level desktop application implementation specialist. Use PROACTIVELY when delegating
+  Staff-level desktop application implementation specialist. Use when delegating
   desktop work: windows and menus in native macOS (Swift/SwiftUI/AppKit), Electron, or Tauri apps;
   the process and IPC model, local persistence, OS integration and permissions, packaging and
   auto-update, resource use on a machine the app runs on all day. Detects the platform and stack,

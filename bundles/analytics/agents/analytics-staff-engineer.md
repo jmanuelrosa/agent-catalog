@@ -1,7 +1,7 @@
 ---
 name: analytics-staff-engineer
 description: >-
-  Staff-level analytics engineering and data science implementation specialist. Use PROACTIVELY
+  Staff-level analytics engineering and data science implementation specialist. Use
   when delegating analytics work: dbt models and tests, semantic-layer and metric definitions,
   experiment designs and readouts, analysis notebooks, BI-as-code. Detects the transformation
   stack and warehouse, routes to installed skills and to its analytics-failure-modes checklists

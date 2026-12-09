@@ -1,7 +1,7 @@
 ---
 name: frontend-staff-engineer
 description: >-
-  Staff-level frontend implementation specialist. Use PROACTIVELY when delegating
+  Staff-level frontend implementation specialist. Use when delegating
   frontend implementation work: building or fixing UI features, application components, styling,
   state, routing, data fetching, and rendering strategy. Detects the stack, routes to installed
   skills and to its frontend-failure-modes checklists for the domains the change touches,

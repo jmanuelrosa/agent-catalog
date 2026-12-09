@@ -57,7 +57,7 @@ Reconfirm against `https://code.claude.com/docs/en/memory` before recommending a
 - Duplicate or contradictory instructions across `CLAUDE.md` and rules.
 - Unconditional rules whose content is path-specific; path-scoped rules whose globs match nothing.
 - Trigger collisions among skill and agent descriptions.
-- Per-artifact `effort:` against observed work. Treat an explicit pin as intentional even when it matches the current session default. Thinking is not a cost signal on current Claude models.
+- Per-artifact `effort:` against observed work. Treat an explicit pin as intentional even when it matches the current session default. On current Claude models thinking spend follows `effort`, so judge cost by the `effort:` pin.
 - Unused permission grants, deny gaps, and over-broad grants.
 - MCP servers configured but never referenced.
 - Registry versus filesystem drift.

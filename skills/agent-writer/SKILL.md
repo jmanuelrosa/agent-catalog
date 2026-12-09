@@ -56,7 +56,7 @@ The shipped pairs on disk are the living exemplars; references here describe the
 
 1. Read the two canon exemplars in full: `backend-staff-engineer.md` + `backend-failure-modes/`, and `platform-staff-engineer.md` + `platform-failure-modes/`. Never re-derive the pattern from memory.
 2. If upgrading, read the seat file in full and list what it already has, what is missing, and what is seat-specific and must survive (report sections, gate wording, identity invariants).
-3. Scan the `plugins/` folder and both registries for adjacent skills and sibling seats: what already exists (must not be duplicated), what the agent's Step 2 names but is not present (a gap to state, not coverage to assume), and which sibling pair carries the sharpest demarcation risk.
+3. Scan `bundles/`, `skills/` and both registries for adjacent skills and sibling seats: what already exists (must not be duplicated), what the agent's Step 2 names but is not present (a gap to state, not coverage to assume), and which sibling pair carries the sharpest demarcation risk.
 4. Write down the seat's scope, its excluded surfaces with the owning sibling for each, and its identity invariants (the things that must appear in the intro, the never tier, the red flags, and the rationalizations).
 
 ## Step 3: Launch research (background, in parallel)

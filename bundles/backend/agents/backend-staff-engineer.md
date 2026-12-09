@@ -1,7 +1,7 @@
 ---
 name: backend-staff-engineer
 description: >-
-  Staff-level backend implementation specialist. Use PROACTIVELY when delegating
+  Staff-level backend implementation specialist. Use when delegating
   backend implementation work: API endpoints, services, business logic, data models,
   migrations, queues, background jobs. Detects the stack, routes to installed skills and to
   its backend-failure-modes checklists for the domains the change touches, implements within
