@@ -1,6 +1,6 @@
 ---
 name: acceptance-checker
-description: Read-only checker for the work bundle. Receives one ticket.md and a repo path, verifies every acceptance criterion by the method the criterion names (runs the command, runs the test, or reads the code for the observable behaviour), and returns one verdict with evidence per criterion. Use ONLY from /to-build and /to-review; it never edits code, the ticket, or anything else.
+description: Read-only checker for the work bundle. Receives one ticket.md and a repo path, verifies every acceptance criterion by the method the criterion names (runs the command, runs the test, or reads the code for the observable behaviour), and returns one verdict with evidence per criterion. Use ONLY from /to-build, /to-review and /to-triage; it never edits code, the ticket, or anything else.
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
