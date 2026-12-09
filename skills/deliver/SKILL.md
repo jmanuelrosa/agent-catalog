@@ -50,8 +50,8 @@ Prose that changes something (another base, another split, leave a file out) is 
    `== target ==` carries `HOST`, `BASE`, `BASE_REF`, `BASE_FRESH`, `DEFAULT_BRANCH`, `BRANCH`, `BRANCH_CONVENTION` (`ok`, `default` or `nonstandard`), `UPSTREAM`, `WORKTREE`, `UNPUSHED_COMMITS`, `PUSHED_COMMITS`, `BRANCH_PR`, `BRANCH_PR_STATE` (`open`, `merged`, `closed` or `none`), `BRANCH_PR_BASE`, `STACK_CANDIDATE`, `TITLE`, `TICKET`, `TICKET_KIND`, and for GitLab `NS`, `GLHOST`, `REPO`, `GLHOST_CANDIDATES` or `NOT_LOGGED_IN`.
    The script fetches the base (and the branch's upstream) before comparing. `BASE_FRESH=stale (<reason>)` means the fetch failed and the comparison may be behind the remote: carry that line into the printed plan.
    On a branch whose open PR targets another feature branch (a stacked child), `BASE` already follows that PR's base unless a base argument overrides it.
-   Then the unpushed and pushed commit lists, the porcelain status, staged and unstaged stats and diffs (noisy paths excluded, capped per file), untracked previews, recent subjects, and the PR/MR template.
-   Excluded or capped files still show in the stats: ship them with the concern they belong to, and only run `git diff -- <path>` when one genuinely matters.
+   Then the unpushed and pushed commit lists, the porcelain status, staged and unstaged stats and diffs (noisy paths excluded, capped per file and in total, with the files past the total named as omitted), untracked previews, recent subjects, and the PR/MR template.
+   Excluded, capped or omitted files still show in the stats: ship them with the concern they belong to, and only run `git diff -- <path>` when one genuinely matters.
 
    Stop with a one-line reason when `WORKTREE=clean` and `UNPUSHED_COMMITS=0` and `PUSHED_COMMITS=0`: there is nothing to ship.
 
