@@ -33,6 +33,7 @@ def _load(name):
 
 
 apply_deliver = _load("apply")
+context_deliver = _load("context")
 
 REAL_GIT = shutil.which("git")
 URL = "https://example.test/o/r/pull/1"
@@ -226,6 +227,41 @@ def test_context_counts_local_commits_on_the_default_branch_as_unpushed(stubs, r
     write(repo, "a.ts")
     commit(repo, "fix: a")
     assert target(gather(stubs, repo).stdout)["UNPUSHED_COMMITS"] == "1"
+
+
+def file_diff(name, lines):
+    return f"diff --git a/{name} b/{name}\n" + "".join(f"+line {n}\n" for n in range(lines))
+
+
+def shown_files(capped):
+    return [line.split()[2] for line in capped.splitlines() if line.startswith("diff --git ")]
+
+
+def test_a_long_file_diff_is_cut_at_the_line_cap():
+    capped = context_deliver.cap_per_file(file_diff("a.py", 30), 10, 10_000)
+
+    added = [line for line in capped.splitlines() if line.startswith("+line")]
+    assert shown_files(capped) == ["a/a.py"]
+    assert len(added) == 10
+
+
+def test_files_past_the_byte_budget_are_dropped_whole():
+    diff = "".join(file_diff(f"f{n}.py", 20) for n in range(5))
+    one_file = len(file_diff("f0.py", 20).encode())
+
+    capped = context_deliver.cap_per_file(diff, 100, one_file * 2)
+
+    assert shown_files(capped) == ["a/f0.py", "a/f1.py"]
+
+
+def test_the_first_file_shows_even_when_it_alone_exceeds_the_budget():
+    capped = context_deliver.cap_per_file(file_diff("big.py", 50) + file_diff("next.py", 5), 100, 10)
+
+    assert shown_files(capped) == ["a/big.py"]
+
+
+def test_an_empty_diff_stays_empty():
+    assert context_deliver.cap_per_file("", 10, 100) == ""
 
 
 # apply.py: the full run
