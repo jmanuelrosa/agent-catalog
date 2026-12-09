@@ -79,9 +79,9 @@ Sources are staged per `references/sources.md`: for a Why question, Stage A alwa
 This holds in every run, interactive or not; `teach`'s allowance for a full one-shot delivery does not apply, because the user continues with follow-ups.
 
 - Lead with the mental model in two or three sentences, with `path:line` citations and evidence labels.
-- Then at most five supporting points, one or two sentences each.
+- Then the supporting points the mental model rests on, one or two sentences each.
 - Then one "Not checked" line naming the gaps and staged sources, and two or three threads to go deeper (a hop, a reason, an edge case), one short line each. Follow the user's choice.
-- The whole first reply stays under 300 words, gaps and threads included; a follow-up that goes deeper stays under 400. Count before sending, and cut supporting points rather than labels or gaps. Everything else found waits behind a thread; a long investigation is not a reason for a long reply. The full report is given when asked for.
+- Keep the first reply short enough to read in one pass, gaps and threads included, and make a deeper follow-up only as long as the new layer needs. When it runs long, cut supporting points rather than labels or gaps. Everything else found waits behind a thread; a long investigation is not a reason for a long reply. The full report is given when asked for.
 - In Teach mode follow `teach/SKILL.md`; in every mode write through `unslop`. Use the product's terms from `GLOSSARY.md` and the repos' own CONTEXT.md or GLOSSARY.md.
 - Diagrams only when they make it clearer; for three or more parts, a series that adds one part at a time.
 - When the user says it did not land, re-explain it shorter and plainer, in the glossary's terms, with the same facts.

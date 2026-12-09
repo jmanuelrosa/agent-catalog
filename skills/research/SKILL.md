@@ -77,14 +77,14 @@ Pull every source the request names, using the recipes in `references/sources.md
 | External standards, vendors, competitors | Current harness's available web-search and page-reading tools |
 | Slack thread | Available read-only Slack MCP; otherwise ask for a paste |
 
-With one small source (a single ticket), fetch it inline. With two or more sources, fan out one general-purpose agent per source in a single message, each briefed with: the core question, the exact recipe from sources.md, and the return contract - the facts relevant to the question plus source ids/URLs, not the raw document. If Slack access is unavailable, ask for the paste in the main conversation before spawning the wave, so the wave doesn't idle behind it.
+Fetch a source inline when one or two CLI calls return it at a size the main conversation can hold (a ticket, a single PR, a short doc). Delegate a source to a general-purpose agent only when reading it is large enough to repay the agent's start-up reading (a long Notion page tree, a multi-PR history, a wide issue search); send those agents in a single message, each briefed with: the core question, the exact recipe from sources.md, and the return contract - the facts relevant to the question plus source ids/URLs, not the raw document. If Slack access is unavailable, ask for the paste in the main conversation before spawning the wave, so the wave doesn't idle behind it.
 
 Keep a running source list (key, URL, or "pasted by user") - it becomes the memo's Sources section verbatim.
 
 ## 4. Explore the code (read-only, parallel)
 
 Skip this step when the question has no relevant code scope.
-Otherwise, fan out `Explore` agents in a single message so they run in parallel: one per sub-question, or one per repo when the scope spans several. Each dispatch prompt carries: the sub-question, the repo path(s), the relevant distilled context from step 3 (so the agent doesn't re-fetch sources), and two hard rules - cite `path:line` for every claim, and report **current behavior as read**, never intended or documented behavior. When the sub-questions were already clear at intake and no gathered source would change them, launch this wave together with step 3's in the same message.
+Otherwise, answer a sub-question yourself when a handful of reads settles it. Fan out `Explore` agents in a single message, so they run in parallel, only for the sub-questions or repos that need a wide multi-file sweep, one agent per sweep. Each dispatch prompt carries: the sub-question, the repo path(s), the relevant distilled context from step 3 (so the agent doesn't re-fetch sources), and two hard rules - cite `path:line` for every claim, and report **current behavior as read**, never intended or documented behavior. When the sub-questions were already clear at intake and no gathered source would change them, launch this wave together with step 3's in the same message.
 
 ## 5. Analyze
 
@@ -97,10 +97,9 @@ Synthesize findings per sub-question under these rigor rules:
 ## 6. Adversarial verify (parallel)
 
 Before writing the final memo, identify the 3-5 load-bearing claims behind the findings or draft verdict.
-When delegation is authorized, spawn one read-only general-purpose refuter per claim in parallel.
-Each refuter gets the claim and citations, re-reads the evidence, and hunts for counter-evidence, returning holds / partially holds / refuted with citations.
-Keep refuters independent so they cannot anchor on each other's reasoning.
-Without delegation authorization, challenge the same claims directly and label the verification as a self-check.
+Challenge each claim yourself: re-read its evidence, hunt for counter-evidence, and mark it holds, partially holds or refuted, with citations.
+Spawn a read-only general-purpose refuter only for a claim whose counter-evidence needs a wide multi-file or multi-source sweep, and only when delegation is authorized; brief it with the claim and its citations alone, so it cannot anchor on your reasoning.
+Label the claims you challenged yourself as a self-check, not independent review.
 Incorporate the outcomes, downgrade confidence where evidence weakens a claim, and record corrections in Verification notes.
 Planning-groundwork mode verifies facts and constraints, not a proposed solution.
 

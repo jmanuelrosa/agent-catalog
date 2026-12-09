@@ -90,7 +90,7 @@ Everything left in this file is judgment: what the description says, whether a c
 
 Every word in the title or description must read like a teammate wrote it: specific, plain, honest, no AI tells.
 
-**Vocabulary to avoid** (and their cousins): *additionally, leverage, robust, seamless, comprehensive, holistic, delve, crucial, pivotal, key, vital, intricate, tapestry, landscape (figurative), testament, underscore, highlight (verb), enduring, vibrant, foster, journey, ecosystem, empower, unlock*.
+**Vocabulary:** use the plain word a teammate would say out loud, and name the concrete thing (the file, the behavior, the number) instead of an adjective about it.
 
 **Constructions to avoid:**
 

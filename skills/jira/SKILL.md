@@ -119,11 +119,11 @@ Headings are the five template names, with `AC` and `Sources` accepted as short 
 
 Malformed input exits non-zero with the offending line number and writes nothing, so a bad description never reaches Jira: `2` an off-template, duplicated or empty section, or both Acceptance criteria and Deliverable, `3` a missing Context or neither Acceptance criteria nor Deliverable, `4` acceptance criteria that are not strict Gherkin. Fix the input and re-run; do not fall back to writing JSON by hand.
 
-## Humanization (required)
+## Humanization
 
-Every word that ends up in a Jira summary, description, or comment must read like a teammate wrote it. This is not optional. Output should be specific, plain, and honest: no AI tells.
+Every word that ends up in a Jira summary, description, or comment must read like a teammate wrote it: specific, plain, and honest, with no AI tells.
 
-**Vocabulary to avoid** (and their cousins): *additionally, leverage, robust, seamless, comprehensive, holistic, delve, crucial, pivotal, key, vital, intricate, tapestry, landscape (figurative), testament, underscore, highlight (verb), enduring, vibrant, foster, journey, ecosystem, empower, unlock*. Use plain English.
+**Vocabulary:** use the plain word a teammate would say out loud, and name the concrete thing (the file, the error, the number) instead of an adjective about it.
 
 **Constructions to avoid:**
 
@@ -317,8 +317,8 @@ See "Spike tickets (vs implementation)" above for the full shape.
 Tickets created or referenced here flow into branches, commits, and PRs that follow shared conventions:
 
 - **Branch:** `<type>/<TICKET>-<slug>`. Use `s-task <TICKET>` to scaffold one from a Jira key; pass `--type` to override the inferred branch type when the issue type doesn't fit.
-- **Commit subject:** `<type>(<scope>): <subject>` (Conventional Commits; see commit skill, Step 6).
-- **PR title:** `<type>(<scope>): <subject> (<TICKET>)` (see pr skill, Step 6).
+- **Commit subject:** `<type>(<scope>): <subject>` (Conventional Commits; see the commit skill, Step 5).
+- **PR title:** `<type>(<scope>): <subject> (<TICKET>)` (the pr skill's `context.py` derives it; see that skill's Rules).
 
 `s-task` pushes the branch to `origin` on creation (pass `--no-push` to keep it local). That push is what makes the branch appear in the ticket's **Development** panel: the Jira git integration finds it by scanning branch names for the issue key, which `s-task` always includes. There is nothing to call for this. `acli jira workitem link` creates issue-to-issue links (blocks, relates to), not source-code links, and the endpoint that writes development information (`/rest/devinfo/0.10/bulk`) authenticates as a Connect app rather than as a user. If the panel stays empty, the integration app is missing or has not synced yet, not something a command here can fix.
 
