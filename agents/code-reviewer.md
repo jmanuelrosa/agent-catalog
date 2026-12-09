@@ -46,6 +46,7 @@ A sample is a fresh worker that sees the pinned diff and its packet and never an
 
 Size the round to the diff, and dispatch it in one message so the samples run concurrently.
 
+Samples cost more than they find on a diff with no behaviour to get wrong, so a trivial diff (documentation, comments, a rename, a config value nothing branches on) that touches none of the surfaces in Method step 4 gets no samples: review it yourself and record `samples: skipped (trivial diff)` in the coverage ledger.
 A small diff, one that touches a single surface and none of the surfaces in Method step 4, gets three samples: one `behaviour`, one `security` and the `blind` sample below, each with the packet the full set gives it.
 Every other diff gets the full set:
 

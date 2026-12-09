@@ -1,6 +1,6 @@
 ---
 name: to-build
-description: Build one ticket from its approved task list - dispatches each task to its staff-engineer seat, one at a time, records each result in the task list, holds test-first tasks' tests locked, answers blockers from the work's own documents and parks the rest with a recommendation so the run keeps going, then has an independent checker verify every acceptance criterion and writes the evidence into the ticket. Leaves all changes uncommitted. Use when the user wants to implement, build, continue or resume a ticket whose tasks are approved.
+description: Build one ticket from its approved task list - builds each task, one at a time, itself or through its staff-engineer seat when the task needs one, records each result in the task list, holds test-first tasks' tests locked, answers blockers from the work's own documents and parks the rest with a recommendation so the run keeps going, then has an independent checker verify every acceptance criterion and writes the evidence into the ticket. Leaves all changes uncommitted. Use when the user wants to implement, build, continue or resume a ticket whose tasks are approved.
 argument-hint: "<work-id> T-<nnn> [T-<nnn>.<n>]"
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 # To build
 
 Runs the plan that `/to-subtasks` wrote and the user approved.
-It orchestrates; the seats write the code.
+It orchestrates and decides per task who writes the code: a seat when the task needs one, otherwise this session.
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
 
@@ -50,8 +50,8 @@ When the command fails, create nothing another way: no `git branch`, `git switch
 For each task of this session's repos, one repo at a time, in order (or only the one named in ARGUMENTS):
 
 1. Mark it `in-progress` in `tasks.md`.
-2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, the results of the tasks it depends on, the absolute path of the repo's worktree as the only place it edits files and runs commands (`cd <worktree> && ...`), the files earlier test tasks locked, which it reads and runs but never edits, and the repo's instruction file to read first. Tell it to leave its changes uncommitted. A test task's brief adds that it writes tests only and must see each one fail for the missing behaviour, not for a setup or import error.
-3. When it returns, run or confirm the `Done when` check yourself. A failing check goes back to the seat once, with its output. Write the three-line `Result` (what changed, what was verified, what is left) and set the status **before** starting the next task.
+2. Decide who builds it. Dispatch its seat when the task needs that seat's domain skills or a context of its own, or when it runs beside other `Independent: yes` tasks. A small task in one area, where a brief would only hand the seat what you already hold, you build yourself in the worktree under the rules a seat follows: only the files it owns, locked tests untouched, changes uncommitted. A mandated hand-off there costs a second context that repeats your lookups without adding judgment. A seat gets a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, the results of the tasks it depends on, the absolute path of the repo's worktree as the only place it edits files and runs commands (`cd <worktree> && ...`), the files earlier test tasks locked, which it reads and runs but never edits, and the repo's instruction file to read first. Tell it to leave its changes uncommitted. A test task's brief adds that it writes tests only and must see each one fail for the missing behaviour, not for a setup or import error.
+3. When it returns, run or confirm the `Done when` check yourself. A failing check goes back once, with its output, to whoever built the task. Write the three-line `Result` (what changed, what was verified, what is left) and set the status **before** starting the next task.
    - A finished test task gets each of its `Locks` recorded as `path@<hash>`, the hash from `git -C <worktree> hash-object <path>`.
    - Every later task is re-hashed against those locks before it is marked `done`. A changed lock goes back to its seat to restore the test and change the code instead. A seat that holds the test itself is wrong raises a blocker; only the test task's seat amends it, and the lock is recorded again.
 4. A seat that returns a question or a needed decision, a check that fails the same way twice, or a task that needs a file it does not own is a blocker. [Resolve it](#resolve-a-blocker); the run does not stop for it.
