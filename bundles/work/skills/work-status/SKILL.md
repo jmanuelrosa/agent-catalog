@@ -20,7 +20,7 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
    - **Work:** id, title, status, path.
    - **RFC:** status, count of open questions.
    - **Specs:** one line each: id, title, status.
-   - **Tickets:** one line each: id, title, status, blocked-by, branch, PR, and the latest review round with its status.
+   - **Tickets:** one line each: id, title, status, blocked-by, branch, PR, and the latest review round with its status. Add `evidence stale` when `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, no longer matches the ticket's `checked` field: the code changed after its criteria were checked.
    - **Open threads:** every document whose status is not final, with its `Next` line.
    - **Suggested next step:** the single most useful skill to run now, and on what.
 

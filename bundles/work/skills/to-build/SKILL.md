@@ -1,6 +1,6 @@
 ---
 name: to-build
-description: Build one ticket from its approved task list - dispatches each task to its staff-engineer seat, one at a time, records each result in the task list, then has an independent checker verify every acceptance criterion and writes the evidence into the ticket. Leaves all changes uncommitted. Use when the user wants to implement, build, continue or resume a ticket whose tasks are approved.
+description: Build one ticket from its approved task list - dispatches each task to its staff-engineer seat, one at a time, records each result in the task list, holds test-first tasks' tests locked, answers blockers from the work's own documents and parks the rest with a recommendation so the run keeps going, then has an independent checker verify every acceptance criterion and writes the evidence into the ticket. Leaves all changes uncommitted. Use when the user wants to implement, build, continue or resume a ticket whose tasks are approved.
 argument-hint: "<work-id> T-<nnn> [T-<nnn>.<n>]"
 disable-model-invocation: true
 ---
@@ -17,13 +17,13 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 1. Read `ticket.md` and `tasks.md`. If `tasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
 2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's tasks only. Not found, as in the home repo: [open the worktrees](#open-the-worktrees) and build every repo's tasks from this session.
 3. Set the ticket to `in-progress`.
-4. Resume from the file: tasks already `done` are skipped, a task left `in-progress` is re-examined against its `Done when` before anything is redone.
+4. Resume from the file: tasks already `done` are skipped, a task left `in-progress` is re-examined against its `Done when` before anything is redone, and a task left `blocked` runs when `ticket.log.md` now answers it, or waits for the [round of questions](#resolve-a-blocker) otherwise.
 
 ## Open the worktrees
 
 For each repo of the ticket that has tasks:
 
-1. Settle the branch name with the user, in the shape the conventions give, and record it in the ticket's `branch` field.
+1. Derive the branch name from the ticket, in the shape the conventions give, and record it in the ticket's `branch` field. Ask only when the ticket's type or slug does not settle it, with the name you recommend.
 2. Create it with `work-worktree <checkout> <name> <branch>` when `command -v work-worktree` finds it, else this skill's `scripts/new-worktree.sh` by absolute path with the same arguments. `work-worktree` is that script installed where no sandbox can write, and every harness runs it outside its sandbox only when it is called bare: absolute paths as arguments, no `cd`, no environment assignment, pipe, redirection or substitution. Keep the path it prints as that repo's worktree. Rerunning it returns the existing worktree, so a resumed ticket reuses its tree.
 3. Read the repo's own `AGENTS.md` or `CLAUDE.md` from the worktree. This session did not start there, so those instructions are not loaded, and neither are the repo's hooks or settings.
 
@@ -50,12 +50,22 @@ When the command fails, create nothing another way: no `git branch`, `git switch
 For each task of this session's repos, one repo at a time, in order (or only the one named in ARGUMENTS):
 
 1. Mark it `in-progress` in `tasks.md`.
-2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, the results of the tasks it depends on, the absolute path of the repo's worktree as the only place it edits files and runs commands (`cd <worktree> && ...`), and the repo's instruction file to read first. Tell it to leave its changes uncommitted.
-3. When it returns, run or confirm the `Done when` check yourself. Write the three-line `Result` (what changed, what was verified, what is left) and set the status **before** starting the next task.
-4. A seat that returns a question or a needed decision stops the run. Put the question to the user, log the answer in `ticket.log.md`, then continue.
+2. Dispatch its seat with a brief that stands alone: the goal in one sentence, the acceptance criteria it covers quoted in full, the files it owns, the `Done when` check, the absolute paths of the ticket and of the specs it cites, the results of the tasks it depends on, the absolute path of the repo's worktree as the only place it edits files and runs commands (`cd <worktree> && ...`), the files earlier test tasks locked, which it reads and runs but never edits, and the repo's instruction file to read first. Tell it to leave its changes uncommitted. A test task's brief adds that it writes tests only and must see each one fail for the missing behaviour, not for a setup or import error.
+3. When it returns, run or confirm the `Done when` check yourself. A failing check goes back to the seat once, with its output. Write the three-line `Result` (what changed, what was verified, what is left) and set the status **before** starting the next task.
+   - A finished test task gets each of its `Locks` recorded as `path@<hash>`, the hash from `git -C <worktree> hash-object <path>`.
+   - Every later task is re-hashed against those locks before it is marked `done`. A changed lock goes back to its seat to restore the test and change the code instead. A seat that holds the test itself is wrong raises a blocker; only the test task's seat amends it, and the lock is recorded again.
+4. A seat that returns a question or a needed decision, a check that fails the same way twice, or a task that needs a file it does not own is a blocker. [Resolve it](#resolve-a-blocker); the run does not stop for it.
 
 Tasks run one at a time.
 Only tasks marked `Independent: yes` may be dispatched together, and only when their dependencies are done.
+
+## Resolve a blocker
+
+1. **Look it up first.** Search what the work already records before anyone is asked: the ticket's criteria and `ticket.log.md`, the specs it cites and their logs, `rfc.md` and `rfc.log.md`, `research.md`, `sources.md`, then the repo's instruction file and its code. Read only what bears on the question.
+2. **Answered.** When a document states the answer, not merely suggests it, log it in `ticket.log.md` with the answer quoted and its id (`S-02`, `rfc.log D-03`, `SRC-04`) in place of the user's words, re-dispatch the seat with it, and continue.
+3. **Not answered.** The documents are silent, contradict each other, or answer only by inference, or the decision is one the user always keeps: a new dependency, a breaking change to a shared API, a task growing beyond the files it owns, a change to an accepted spec. Set the task `blocked` and fill its `Blocked` field: the question, what the documents say with their ids, the options, and the one you recommend with its reason drawn from the ticket's criteria, the specs and the sources. Every blocker carries a recommendation; one that rests on inference says so.
+4. **Keep going.** Run every task that does not depend on a blocked one.
+5. **Ask once.** When nothing runnable is left, put every blocked task to the user in one numbered round, each with its recommendation, and send a push notification first when the harness offers one. Log each answer in `ticket.log.md` before running its task, then continue the run.
 
 ## Check the criteria
 
@@ -63,10 +73,11 @@ When this session's repos are `done` and another repo's tasks are not, say which
 
 When every task of the ticket is `done`:
 
-1. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree. It did not write the code, so it reads the criteria cold.
-2. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict.
-3. A `not-met` criterion becomes a new task for the owning seat, appended to `tasks.md` and run like the others. An `unverifiable` one is reported to the user with what was missing.
-4. When every box is ticked, set the ticket to `in-review`. Otherwise it stays `in-progress`.
+1. Re-hash every lock; a changed one is handled as in [Run the tasks](#run-the-tasks) before anything is checked.
+2. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree. It did not write the code, so it reads the criteria cold.
+3. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict. Write `scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field for each repo: it names the exact tree the evidence holds for, and survives the commit.
+4. A `not-met` criterion becomes a new task for the owning seat, appended to `tasks.md` and run like the others. An `unverifiable` one is reported to the user with what was missing.
+5. When every box is ticked, set the ticket to `in-review`. Otherwise it stays `in-progress`.
 
 ## Rules
 
@@ -77,4 +88,4 @@ When every task of the ticket is `done`:
 
 ## Finish
 
-State the tasks run, the criteria met and not met, the files changed per repo, and what the user does next: ship a draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.
+Send a push notification when the harness offers one, then state the tasks run, the criteria met and not met, the files changed per repo, any task still `blocked` with its question and recommendation, and what the user does next: `/deliver` to commit and open a draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.

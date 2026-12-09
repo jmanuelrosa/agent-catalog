@@ -1,6 +1,6 @@
 ---
 name: to-triage
-description: Rule on review items one at a time for a PR you authored - walks the open review round of a ticket, or collects new reviewer comments from the PR into a new round, shows each item with a recommended ruling, saves your ruling and reason before showing the next, then applies the accepted fixes and drafts replies locally. Commits and posts nothing. Use when the user wants to triage review findings, go through PR comments, or handle a review on their own PR.
+description: Rule on review items one at a time for a PR you authored - walks the open review round of a ticket, or collects new reviewer comments from the PR into a new round, shows each item with a recommended ruling, saves your ruling and reason before showing the next, then applies the accepted fixes, re-checks the acceptance criteria against them, and drafts replies locally. Commits and posts nothing. Use when the user wants to triage review findings, go through PR comments, or handle a review on their own PR.
 argument-hint: "<work-id> T-<nnn> [comments]"
 disable-model-invocation: true
 ---
@@ -42,7 +42,8 @@ Only after the last ruling:
 1. **Fixes.** Group the `fix` items by owning seat and dispatch each seat once with its items quoted in full, the files it may touch, and the instruction to leave changes uncommitted. For a trivial fix, make it directly. Write what changed into each item's `Outcome`.
 2. **Defers.** Create a ticket per `defer` in the same work (template: `../lets-work/references/templates/ticket.md`), citing the item id, and put the new ticket id in `Outcome`.
 3. **Replies.** For an external round, draft a reply per item under `Outcome`: what was changed, or the reason it was not. Drafts stay in the file.
-4. Fill `Fixes applied`, set the round to `fixed`, and keep the ticket `in-review`.
+4. **Re-check.** When fixes changed code, dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree, rewrite the evidence under each criterion, untick any that is no longer `met`, and write `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field. A criterion that fails now is reported before anything ships.
+5. Fill `Fixes applied`, set the round to `fixed`, and keep the ticket `in-review`.
 
 ## Rules
 
