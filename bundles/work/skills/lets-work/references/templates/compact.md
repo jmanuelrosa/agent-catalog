@@ -12,7 +12,7 @@ Focus of the next session: <what the user passed, or "continue">
 
 ## Doing
 
-<skill and step in progress, task id>
+<skill and step in progress, subtask id>
 
 ## Repos
 

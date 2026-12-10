@@ -1,0 +1,23 @@
+---
+work-id: <work-id>
+id: T-<nnn>.subtasks
+status: <draft | approved | done>
+---
+
+# Subtasks for T-<nnn>
+
+Approved by the user on <YYYY-MM-DD>, or not yet.
+
+| Subtask | Title | Repo | Seat | Depends on | Status | Started | Done |
+|---|---|---|---|---|---|---|---|
+| T-<nnn>.1 | <about six words> | <repo-name> | <seat: the staff-engineer agent's name without -staff-engineer> | <subtask ids, or none> | todo | | |
+
+## T-<nnn>.1: <Title>
+
+- **Covers:** <AC numbers>
+- **Owns:** <files or directories; one owner per file>
+- **Independent:** <yes | no; only "yes" subtasks may run in parallel>
+- **Done when:** <a check the seat can run>
+- **Locks:** <test-first subtasks only: the test files no later subtask may edit; the build appends @<hash> to each once the subtask is done; none otherwise>
+- **Blocked:** <written by the build when the subtask is blocked: the question, what the documents say with their ids, the options, the recommended one and why>
+- **Result:** <three lines written by the build: what changed, what was verified, what is left>

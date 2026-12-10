@@ -68,7 +68,7 @@ A product repo's hooks and settings apply only to a session started in it, so a 
       T-001-<slug>/
         ticket.md
         ticket.log.md
-        tasks.md
+        subtasks.md
         compact.md             in-flight state of a session on this ticket, from to-compact
         reviews/
           R1/round.md
@@ -87,7 +87,7 @@ An imported document carries `imported-from` with the `SRC` id of its verbatim o
 | Source | `SRC-01` | per work |
 | Spec | `S-01` | per work |
 | Ticket | `T-001` | per work |
-| Task | `T-001.1` | per ticket |
+| Subtask | `T-001.1` | per ticket |
 | Log entry | `D-01` | per log file |
 | Review round | `R1` | per ticket, or for the RFC, chronological |
 | Review item | `R1-F01` | per round |
@@ -106,9 +106,13 @@ Status values:
 - Work, research, RFC, spec: `draft`, `in-review`, `accepted`, `superseded`.
 - Ticket: `todo`, `in-progress`, `in-review`, `done`, `blocked`.
 - RFC, spec and ticket also take `imported`: brought in by `lets-work` and not yet challenged by its owning skill.
-- Task: `todo`, `in-progress`, `done`, `blocked`.
+- Subtask: `todo`, `in-progress`, `done`, `blocked`.
+
 - Review round: `open`, `triaged`, `fixed`.
 - Compact: `open`, `resumed`.
+
+A subtask's repo, seat, dependencies, status and times live only in the table at the top of `subtasks.md`, so the overview and the detail never disagree; its section below holds what the build reads and writes as it goes.
+`Started` is written when a subtask first goes `in-progress` and `Done` when it goes `done`, both as local `YYYY-MM-DD HH:MM` from `date '+%Y-%m-%d %H:%M'`; a resumed or re-examined subtask keeps its first `Started`.
 
 ## The rules
 
