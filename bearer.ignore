@@ -951,17 +951,17 @@
   },
   "0f196906dfe04a86790aeb7de66b0236_1": {
     "false_positive": true,
-    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:69 (python_lang_path_traversal): Every path reaching this open passes within_mount, which resolves symlinks with realpath and returns None unless os.path.commonpath of the result and the mount root is the mount root; walked entries that resolve outside the share are skipped. tests/test_filestore_bridge_confinement.py covers sibling-prefix, parent and outside-symlink escapes.",
+    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:70 (python_lang_path_traversal): Both callers pass a path already confined to the mount: search_files through within_mount, which skips entries that resolve outside the share, and read_file through safe_path. tests/test_filestore_bridge_confinement.py covers sibling-prefix, parent and outside-symlink escapes.",
     "ignored_at": "2026-12-06T14:38:22.000Z"
   },
   "0f196906dfe04a86790aeb7de66b0236_2": {
     "false_positive": true,
-    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:220 (python_lang_path_traversal): Every path reaching this open passes within_mount, which resolves symlinks with realpath and returns None unless os.path.commonpath of the result and the mount root is the mount root; walked entries that resolve outside the share are skipped. tests/test_filestore_bridge_confinement.py covers sibling-prefix, parent and outside-symlink escapes.",
+    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:221 (python_lang_path_traversal): The only path reaching this open is the target from safe_path at the top of read_file, which resolves symlinks with realpath and checks the result against the mount root. tests/test_filestore_bridge_confinement.py covers sibling-prefix, parent and outside-symlink escapes.",
     "ignored_at": "2026-12-06T14:38:22.000Z"
   },
   "0f196906dfe04a86790aeb7de66b0236_0": {
     "false_positive": true,
-    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:57 (python_lang_path_traversal): This join builds the candidate path that within_mount checks on the next line; within_mount resolves symlinks with realpath and returns None unless os.path.commonpath of the result and the mount root is the mount root, and safe_path raises 403 on None. tests/test_filestore_bridge_confinement.py covers sibling-prefix and parent escapes.",
+    "comment": "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py:58 (python_lang_path_traversal): This join builds the candidate path that safe_path resolves with realpath and then checks with os.path.commonpath against the mount root, raising 403 when it falls outside. tests/test_filestore_bridge_confinement.py covers sibling-prefix and parent escapes.",
     "ignored_at": "2026-12-06T14:38:22.000Z"
   }
 }

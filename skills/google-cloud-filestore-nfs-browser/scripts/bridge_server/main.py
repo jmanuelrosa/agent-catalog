@@ -53,10 +53,11 @@ def within_mount(path: str) -> Optional[str]:
 
 def safe_path(rel_path: str) -> str:
   """Ensures path does not traverse outside the mount root, resolving symlinks."""
-  resolved = within_mount(
-      os.path.join(os.path.realpath(MOUNT_ROOT), rel_path.lstrip("/"))
+  mount_root_real = os.path.realpath(MOUNT_ROOT)
+  resolved = os.path.realpath(
+      os.path.join(mount_root_real, rel_path.lstrip("/"))
   )
-  if resolved is None:
+  if os.path.commonpath([mount_root_real, resolved]) != mount_root_real:
     raise HTTPException(
         status_code=http_status.HTTP_403_FORBIDDEN,
         detail="Access denied: path traversal",
