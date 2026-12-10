@@ -31,7 +31,7 @@ Every row is optional, and "nothing" is a complete answer.
 | Notes, threads, references | URLs, pasted text | `sources.md` only; research goes on with `/to-research` |
 | An RFC | Notion URL, file path, pasted text | `rfc.md` |
 | Specs | file paths, URLs | `specs/S-nn-<slug>.md`, one row each in `specs/INDEX.md` |
-| Tickets | Jira keys, GitHub or GitLab issue URLs | `tickets/T-nnn-<slug>/ticket.md`, the key in `external-key` |
+| Tickets | Jira keys, GitHub or GitLab issue URLs | `tickets/T-nnn-<slug>/ticket.md`, the key in `external-key`, one row each in `tickets/INDEX.md` |
 
 ## 3. Import and map
 

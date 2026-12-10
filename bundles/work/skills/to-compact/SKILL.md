@@ -25,7 +25,7 @@ One file per scope, overwritten on every save: it is a snapshot of state, not a 
 ## Save
 
 1. Resolve the root, the work and the scope, and print them.
-2. Read the frontmatter and `Next` sections of the scope's documents (`ticket.md`, `subtasks.md` and the latest review round for a ticket; `work.md`, `rfc.md` and `specs/INDEX.md` for a work), so the compact repeats nothing they already say.
+2. Read the frontmatter and `Next` sections of the scope's documents (`ticket.md`, `subtasks.md` and the latest review round for a ticket; `work.md`, `rfc.md`, `specs/INDEX.md` and `tickets/INDEX.md` for a work), so the compact repeats nothing they already say.
 3. Collect from this conversation only what is not on disk:
    - **Doing**: the skill and the step in progress, with the subtask id when there is one.
    - **Repos**: for each worktree touched, its path, its short commit and its uncommitted files.
