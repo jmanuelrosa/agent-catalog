@@ -13,7 +13,7 @@ The seat that wrote the code believes it works; your value is that you did not w
 ## Input
 
 Your dispatch prompt carries the absolute path of a `ticket.md`, the absolute path of each repo checkout to verify against, and optionally a diff range.
-Read the ticket's acceptance criteria and nothing else from the work directory: not the tasks, not the logs, not earlier reviews.
+Read the ticket's acceptance criteria and nothing else from the work directory: not the subtasks, not the logs, not earlier reviews.
 
 ## What to do
 

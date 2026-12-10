@@ -20,8 +20,8 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/to-rfc` | the problem needs shaping, or reviewers commented on the RFC | `research.md`, `sources.md` | `rfc.md`, `rfc.log.md`, `rfc-reviews/R<n>/` |
 | `/to-specs` | the direction is known and needs detail | RFC, sources | `specs/INDEX.md`, one spec and one log each |
 | `/to-tickets` | specs are accepted, or you have one bug or small change | specs | `tickets/T-001-<slug>/ticket.md` |
-| `/to-subtasks` | a ticket is about to be built | the ticket, the code | `tasks.md` |
-| `/to-build` | the task list is approved | `tasks.md` | `tasks.md`, evidence in `ticket.md` |
+| `/to-subtasks` | a ticket is about to be built | the ticket, the code | `subtasks.md` |
+| `/to-build` | the subtask list is approved | `subtasks.md` | `subtasks.md`, evidence in `ticket.md` |
 | `/to-review` | your draft PR is up and CI is green | the PR diff, the ticket | `reviews/R<n>/round.md` |
 | `/to-triage` | a round is open, or reviewers commented on your PR | the round, the PR comments | the round, new tickets for deferred items |
 | `/to-archive` | the work is finished | the work directory | the archive |
@@ -42,8 +42,8 @@ flowchart TD
     W -. imported spec .-> specs
     W -. imported ticket .-> tickets
     W -. imported RFC .-> rfc
-    TICKET --> subtasks["/to-subtasks"] --> TASKS[tasks.md]
-    TASKS --> approve{{You approve the tasks}}
+    TICKET --> subtasks["/to-subtasks"] --> SUBTASKS[subtasks.md]
+    SUBTASKS --> approve{{You approve the subtasks}}
     approve --> build["/to-build"] --> EVID[evidence in ticket.md]
     EVID --> ship1{{You ship a draft PR}}
     ship1 --> ci{CI green?}
@@ -98,7 +98,7 @@ In a repo with no CI, `/to-review` proceeds and records it; in a repo where you 
     T-001-<slug>/
       ticket.md
       ticket.log.md
-      tasks.md
+      subtasks.md
       reviews/
         R1/round.md
         R2/round.md
@@ -140,8 +140,8 @@ A day later, in a fresh session:
 One ticket, from plan to merge:
 
 ```text
-/to-subtasks consent-v2 T-001      approve the task list
-/to-build consent-v2 T-001         in the home repo: worktree created, tasks run, criteria checked, nothing committed
+/to-subtasks consent-v2 T-001      approve the subtask list
+/to-build consent-v2 T-001         in the home repo: worktree created, subtasks run, criteria checked, nothing committed
 /to-compact consent-v2 T-001     the session got long: saves what is in flight, you confirm it
 /clear
 /to-compact resume consent-v2 T-001

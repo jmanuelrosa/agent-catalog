@@ -1,6 +1,6 @@
 ---
 name: work-status
-description: Show where a piece of work stands - derives an overview from the frontmatter of its local documents (RFC, specs, tickets, tasks, review rounds) and names the next step for each open thread. Read-only. Use when the user asks where they are, what is open, what is next, or wants to resume work in a fresh session.
+description: Show where a piece of work stands - derives an overview from the frontmatter of its local documents (RFC, specs, tickets, subtasks, review rounds) and names the next step for each open thread. Read-only. Use when the user asks where they are, what is open, what is next, or wants to resume work in a fresh session.
 argument-hint: "[<work-id>]"
 disable-model-invocation: true
 ---
@@ -26,5 +26,5 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 ## Rules
 
-- Report what the files say. If a status looks stale (a ticket `in-progress` whose tasks are all `done`), say so as an observation; do not fix it.
+- Report what the files say. If a status looks stale (a ticket `in-progress` whose subtasks are all `done`), say so as an observation; do not fix it.
 - A missing level is normal, not an error: a work that started at a ticket has no RFC.

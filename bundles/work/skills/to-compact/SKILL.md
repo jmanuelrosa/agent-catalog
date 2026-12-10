@@ -25,11 +25,11 @@ One file per scope, overwritten on every save: it is a snapshot of state, not a 
 ## Save
 
 1. Resolve the root, the work and the scope, and print them.
-2. Read the frontmatter and `Next` sections of the scope's documents (`ticket.md`, `tasks.md` and the latest review round for a ticket; `work.md`, `rfc.md` and `specs/INDEX.md` for a work), so the compact repeats nothing they already say.
+2. Read the frontmatter and `Next` sections of the scope's documents (`ticket.md`, `subtasks.md` and the latest review round for a ticket; `work.md`, `rfc.md` and `specs/INDEX.md` for a work), so the compact repeats nothing they already say.
 3. Collect from this conversation only what is not on disk:
-   - **Doing**: the skill and the step in progress, with the task id when there is one.
+   - **Doing**: the skill and the step in progress, with the subtask id when there is one.
    - **Repos**: for each worktree touched, its path, its short commit and its uncommitted files.
-   - **In flight**: changes not yet recorded as a task result, and the last failing command with the line of its output that matters.
+   - **In flight**: changes not yet recorded as a subtask result, and the last failing command with the line of its output that matters.
    - **Ruled out**: each approach tried or rejected, and why, so the next session does not try it again.
    - **Unrecorded decisions**: what the user decided in chat that no log holds yet, in their own words, with the log it belongs to and the skill that owns that log.
    - **Open questions**: what was asked and not answered.

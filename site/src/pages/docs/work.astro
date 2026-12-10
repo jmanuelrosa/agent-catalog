@@ -37,19 +37,19 @@ const stages = [
   {
     skill: 'to-subtasks',
     title: 'splits a ticket',
-    does: 'Small tasks, each with one repo, one owning staff seat, the files it owns and a check for done.',
-    writes: ['tasks.md'],
+    does: 'Small subtasks, each with one repo, one owning staff seat, the files it owns and a check for done.',
+    writes: ['subtasks.md'],
   },
   {
-    title: 'You approve the task list',
+    title: 'You approve the subtask list',
     does: 'No code is written before a person has read the plan.',
     gate: true,
   },
   {
     skill: 'to-build',
-    title: 'runs the tasks through the seats',
-    does: 'One task at a time. An independent checker then verifies every criterion and writes the evidence into the ticket.',
-    writes: ['tasks.md', 'ticket.md'],
+    title: 'runs the subtasks through the seats',
+    does: 'One subtask at a time. An independent checker then verifies every criterion and writes the evidence into the ticket.',
+    writes: ['subtasks.md', 'ticket.md'],
   },
   {
     title: 'You ship a draft pull request',
@@ -151,14 +151,14 @@ const stages = [
       { kind: 'out', text: '  rfc.md   rfc.log.md   rfc-reviews/R1/round.md' },
       { kind: 'out', text: '  specs/INDEX.md' },
       { kind: 'out', text: '  specs/S-01-<slug>.md   S-01-<slug>.log.md' },
-      { kind: 'out', text: '  tickets/T-001-<slug>/ticket.md   ticket.log.md   tasks.md' },
+      { kind: 'out', text: '  tickets/T-001-<slug>/ticket.md   ticket.log.md   subtasks.md' },
       { kind: 'out', text: '  tickets/T-001-<slug>/reviews/R1/round.md' },
       { kind: 'out', text: '  tickets/T-001-<slug>/reviews/R2/round.md' },
     ]}
   />
   <p>
     Ids are stable and never reused: <code>SRC-04</code> for a source, <code>S-02</code> for a spec, <code>T-007</code> for
-    a ticket, <code>T-007.3</code> for a task, <code>R2-F05</code> for the fifth item of a ticket's second review round.
+    a ticket, <code>T-007.3</code> for a subtask, <code>R2-F05</code> for the fifth item of a ticket's second review round.
     Every document carries its work id, so handing a skill a file is enough for it to know where it is.
   </p>
 
