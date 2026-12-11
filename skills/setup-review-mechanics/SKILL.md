@@ -1,9 +1,14 @@
 ---
 name: setup-review-mechanics
-description: Shared evidence, dependency-safety, recommendation, and report mechanics for agent-setup reviewers
+description: Shared evidence, dependency-safety, recommendation, and report mechanics for agent-setup reviewers. Loaded only by the cc-staff-reviewer and pi-staff-reviewer agents; not for direct use.
+user-invocable: false
 ---
 
 # Setup review mechanics
+
+This skill is the shared method of two agents, `cc-staff-reviewer` and `pi-staff-reviewer`, and each loads it before reasoning.
+It carries no inventory of its own, so loaded anywhere else it has nothing to review.
+To review a setup, run `setup-review`, which dispatches the reviewer for the current harness.
 
 Use these rules when reviewing an agent harness configuration. The harness-specific reviewer owns the inventory, precedence rules, current-feature sources, and customization vocabulary.
 
@@ -53,6 +58,25 @@ Turn usage evidence into configuration changes only when the evidence supports t
 - unused or shadowed artifacts -> deletion candidate after dependency safety.
 
 Below roughly 30 sessions, treat quantitative claims as unreliable and use qualitative friction only. Cite the pattern, never an unverified raw count.
+
+## Misfire evidence
+
+Tool calls that fail the same way across sessions are friction the setup can remove at its source.
+Run `python3 <skill dir>/scripts/misfires.py --json` once, where `<skill dir>` is this file's directory; `--days`, `--top`, `--min-sessions` and `--include-exit` widen or narrow it.
+It reads Claude Code and Pi transcripts, counts a subagent under the session that spawned it, and ranks clusters by sessions, so a loop inside one session does not outrank a habit across many.
+Plain non-zero exits are left out by default, since most are an expected test or lint failure.
+
+Map each cluster to its source, never to a looser gate:
+
+- `hook`: the agent reaches for a route the hook refuses. Fix what should have steered it first (an instruction, a skill step, or the hook message naming the right route). Never propose weakening the hook to silence it.
+- `classifier`: the same, or a permission rule when the action is wanted and safe, which is `cc-fewer-permission-prompts`' job.
+- `tool-contract`: a tool used against its contract (edit before read, a path from the wrong working directory, a disabled or missing skill or tool). Search the setup for the stale reference before proposing an instruction.
+- `sandbox`: name the restriction and the call. Changing the sandbox is the user's decision.
+- `declined`: the user refused or interrupted the call. Look for the instruction the agent should have followed instead.
+- `exit` (with `--include-exit`): only when one command fails the same way across sessions, which points at a broken script or a wrong flag in a skill.
+
+Cite the signature, the count, the session count and the sample transcript for every finding.
+A fix to a hook names the case its test suite gains, and a fix to a skill names the scenario that would catch the misfire again, so a cured misfire stays cured.
 
 ## Proposed artifacts
 
