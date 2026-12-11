@@ -33,7 +33,7 @@ Without kura, any skill directory works on its own: copy or link `skills/<name>/
 
 | Command | Purpose |
 |---|---|
-| `kura update --type skill [NAME ...]` | Refresh upstream skills to their branch head and record the new commit |
+| `make update-skills [SKILL="NAME ..."]` | Refresh upstream skills to their pinned commit with `kura update`, then re-apply the local fixes in `patches/` |
 | `make attribution` | Rewrite the third-party table below after the registry changes |
 | `make test` | Every python suite, plus the catalog's own consistency checks |
 | `make lint` | markdownlint, ruff and shellcheck over the files written here, never upstream copies |

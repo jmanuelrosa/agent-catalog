@@ -1,4 +1,4 @@
-.PHONY: lint test attribution prepush hooks
+.PHONY: lint test attribution prepush hooks update-skills
 
 # Test deps are resolved per-run by uv, so there is no venv to create or refresh.
 PYTEST = uv run --with pytest --with pyyaml pytest
@@ -25,6 +25,12 @@ prepush: test lint
 # Activate the tracked hooks for this clone (safe to rerun).
 hooks:
 	git config core.hooksPath .githooks
+
+# kura update replaces each skill with its pinned upstream copy, so the local
+# fixes in patches/ are re-applied right after it. SKILL narrows the refresh.
+update-skills:
+	kura update --type skill $(SKILL)
+	bin/apply-patches
 
 # Rewrite the README's third-party table from skill-registry.json and licenses.json.
 attribution:

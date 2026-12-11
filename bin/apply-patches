@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Re-apply the catalog's local fixes to upstream skills after `kura update`.
+
+`kura update` replaces a skill directory with the pinned upstream copy, so a fix
+kept only in the working tree is lost on every refresh. Each file in patches/ is
+applied once: a patch that already reverses cleanly is in place and skipped, and
+one that no longer applies stops the run, so a protection is never dropped
+silently.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PATCHES = ROOT / "patches"
+
+
+def git_apply(*args):
+    return subprocess.run(
+        ["git", "apply", *args], cwd=ROOT, capture_output=True, text=True
+    )
+
+
+def main():
+    failed = []
+    for patch in sorted(PATCHES.glob("*.patch")):
+        name = patch.relative_to(ROOT)
+        if git_apply("--reverse", "--check", str(patch)).returncode == 0:
+            print(f"already applied: {name}")
+            continue
+        result = git_apply(str(patch))
+        if result.returncode == 0:
+            print(f"applied: {name}")
+        else:
+            failed.append(name)
+            print(f"FAILED: {name}\n{result.stderr}", file=sys.stderr)
+    if failed:
+        print(
+            "Upstream changed the code these patches touch. Re-check the protection "
+            "by hand, regenerate the patch, and re-triage the file's Bearer exceptions.",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

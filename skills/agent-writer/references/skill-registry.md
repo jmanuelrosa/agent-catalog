@@ -9,10 +9,12 @@ A skill that exists *only* to satisfy another skill's `dependencies` (e.g. `gril
 **Every upstream pins a `commit` beside the `branch` it tracks.**
 Kura fetches `https://github.com/<repo>/archive/<commit>.tar.gz` when `commit` is set, so `kura update` can never pull an upstream HEAD nobody reviewed, and `branch` only records where the pin was taken from.
 `make skill-drift` in the [dotfiles repo](https://github.com/jmanuelrosa/dotfiles/blob/main/Makefile) says which pins are worth bumping: it compares each `commit` with the tip of its `branch` and lists only the new commits that touch a vendored `upstream_path`.
-To bump one, resolve the branch's current SHA with `gh api repos/<owner>/<repo>/commits/<branch> --jq .sha` (drop any trailing `/` from the registry key), replace the `commit` value, run `kura outdated --type skill`, then `kura update --type skill`, and review the diff before committing.
+To bump one, resolve the branch's current SHA with `gh api repos/<owner>/<repo>/commits/<branch> --jq .sha` (drop any trailing `/` from the registry key), replace the `commit` value, run `kura outdated --type skill`, then `make update-skills`, and review the diff before committing.
 `apollo-client`, `graphql-operations`, `mf`, and `monitor-ci` report as behind because their `allowed-tools` frontmatter is stripped locally; re-strip it after any update.
 Some vendored skills also differ only in em/en dash punctuation normalized to house style; preserve that normalization after updates.
 `google-cloud-filestore-nfs-browser` and `dbt-sf-to-bq-translator` carry local filesystem-confinement fixes; retain them until the pinned upstream contains equivalent protections.
+The `google-cloud-filestore-nfs-browser` fix lives in `patches/`, which `make update-skills` re-applies after `kura update`; the run stops when a patch no longer applies, and `tests/test_patches.py` fails while one is missing.
+Delete a patch once the pinned upstream ships an equivalent protection.
 The regression tests and source hashes described in `SECURITY.md` must pass after an update.
 
 `monitor-ci` requires Nx's `ci-monitor-subagent` and Nx MCP tools in the target project.
