@@ -188,12 +188,18 @@ def test_architect_bans_the_agent_tool_in_both_dialects():
 # instructions. Under pi that line is gone: a file-tool write inside cwd goes through
 # unprompted, so the instructions alone keep it read-only there, and outside cwd pi-sandbox
 # prompts the same way the hook would.
+#
+# `setup-review-mechanics` took the first branch for `user-invocable:`. The key hides the
+# skill from Claude Code's slash menu while its two reviewer agents still load it. Under pi
+# it stays listed, and the skill's opening section, which names the agents and points a
+# human at `setup-review`, is the guard both harnesses read.
 
-SKILL_KEYS_PI_IGNORES = ("allowed-tools", "effort", "hooks")
+SKILL_KEYS_PI_IGNORES = ("allowed-tools", "effort", "hooks", "user-invocable")
 
 CLAUDE_ONLY_SKILL_FRONTMATTER = {
     "ac", "agent-writer", "cloudflare", "coderabbit", "commit", "jira",
-    "pr", "product-lead", "research", "sentry", "setup-review", "deliver", "teammate",
+    "pr", "product-lead", "research", "sentry", "setup-review", "setup-review-mechanics",
+    "deliver", "teammate",
     "0-refine-idea", "1-research", "2-write-prd", "3-red-team", "4-tech-shape",
     "5-decompose", "6-verify", "7-push-to-board", "8-living-spec", "setup-strategy",
     "agent-platform-alert-configuration", "cloud-run-alert-configuration", "aws-containers",

@@ -1,9 +1,14 @@
 ---
 name: setup-review-mechanics
-description: Shared evidence, dependency-safety, recommendation, and report mechanics for agent-setup reviewers
+description: Shared evidence, dependency-safety, recommendation, and report mechanics for agent-setup reviewers. Loaded only by the cc-staff-reviewer and pi-staff-reviewer agents; not for direct use.
+user-invocable: false
 ---
 
 # Setup review mechanics
+
+This skill is the shared method of two agents, `cc-staff-reviewer` and `pi-staff-reviewer`, and each loads it before reasoning.
+It carries no inventory of its own, so loaded anywhere else it has nothing to review.
+To review a setup, run `setup-review`, which dispatches the reviewer for the current harness.
 
 Use these rules when reviewing an agent harness configuration. The harness-specific reviewer owns the inventory, precedence rules, current-feature sources, and customization vocabulary.
 
