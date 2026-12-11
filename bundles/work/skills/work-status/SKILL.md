@@ -20,11 +20,11 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
    - **Work:** id, title, status, path.
    - **RFC:** status, count of open questions.
    - **Specs:** one line each: id, title, status.
-   - **Tickets:** one line each: id, title, status, blocked-by, branch, PR, and the latest review round with its status. Add `evidence stale` when `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, no longer matches the ticket's `checked` field: the code changed after its criteria were checked.
+   - **Tickets:** one line each: id, title, status, blocked-by, branch, PR, the `Started` and `In review` times from `tickets/INDEX.md`, and the latest review round with its status. Add `evidence stale` when `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, no longer matches the ticket's `checked` field: the code changed after its criteria were checked.
    - **Open threads:** every document whose status is not final, with its `Next` line.
    - **Suggested next step:** the single most useful skill to run now, and on what.
 
 ## Rules
 
-- Report what the files say. If a status looks stale (a ticket `in-progress` whose subtasks are all `done`), say so as an observation; do not fix it.
+- Report what the files say. If a status looks stale (a ticket `in-progress` whose subtasks are all `done`), say so as an observation; do not fix it. The same goes for a row of `tickets/INDEX.md` that disagrees with its ticket's frontmatter, which wins.
 - A missing level is normal, not an error: a work that started at a ticket has no RFC.

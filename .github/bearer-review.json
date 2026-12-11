@@ -572,7 +572,7 @@
       ]
     },
     "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py": {
-      "sha256": "693f3b06c08e9ac1e2a3a79cd42ca432e044fabdd57b9e32133e497fa1a4c265",
+      "sha256": "6091052098f6541437d0b399202b920dace99f0c6b518b8f10c85653d0b70a75",
       "fingerprints": [
         "0f196906dfe04a86790aeb7de66b0236_0",
         "0f196906dfe04a86790aeb7de66b0236_1",
