@@ -161,15 +161,14 @@ def test_ranks_read_only_calls_from_both_harnesses(mine, capsys, claude_root, pi
 
     assert result["scanned"] == {"claude": 1, "pi": 1}
     assert patterns(result) == [
-        "brew info *",
+        "brew info jq",
         "mcp__linear__list_issues",
         "mcp__srv__list_things",
         "npm view react version",
-        "terraform show -json",
     ]
     brew = result["candidates"][0]
-    assert brew["count"] == 4
-    assert brew["sources"] == {"claude": 3, "pi": 1}
+    assert brew["count"] == 3
+    assert brew["sources"] == {"claude": 2, "pi": 1}
     assert brew["section"] == "commands.allow"
     assert result["candidates"][1]["section"] == "tools.allow"
 
@@ -210,7 +209,7 @@ def test_thresholds_are_options(mine, capsys, claude_root, pi_root, policy):
     assert "dig example.com" in patterns(loose)
 
     strict = run(mine, capsys, claude_root, pi_root, policy, "--top", "1")
-    assert patterns(strict) == ["brew info *"]
+    assert patterns(strict) == ["brew info jq"]
     below = {entry["pattern"] for entry in strict["skipped"]["below-threshold"]["top"]}
     assert "dig example.com" in below
 
@@ -307,8 +306,8 @@ def test_human_report_prints_through_the_shared_vocabulary(
 
     assert code == 0
     assert out.splitlines()[0] == "🔎 Permission rules worth adding"
-    assert "  ·  1. brew info *" in out
-    assert out.rstrip().splitlines()[-1].startswith("✨ 5 candidates")
+    assert "  ·  1. brew info jq" in out
+    assert out.rstrip().splitlines()[-1].startswith("✨ 4 candidates")
 
 
 def test_missing_policy_is_a_refusal(mine, capsys, tmp_path):
@@ -324,18 +323,17 @@ def test_ignores_pi_mcp_proxy_calls(mine, capsys, claude_root, pi_root, policy):
     assert not any("slack" in pattern for pattern in patterns(result))
 
 
-@pytest.mark.parametrize(
-    ("invocations", "pattern"),
-    [
-        ([("brew", "info", "jq"), ("brew", "info", "jq", "--json")], "brew info jq *"),
-        ([("brew", "info"), ("brew", "info", "jq")], "brew info *"),
-        ([("brew", "info", "a"), ("brew", "info", "b")], "brew info *"),
-        ([("kubectl", "get", "pods", "-n", "a"), ("kubectl", "get", "pods")], "kubectl get pods *"),
-        ([("kubectl", "get", "pods"), ("kubectl", "get", "svc")], None),
-    ],
-)
-def test_narrowest_pattern_keeps_the_longest_shared_prefix(mine, invocations, pattern):
-    assert mine.narrowest(invocations[0][:2], invocations) == pattern
+def test_shell_candidates_are_exact_and_use_reviewed_command_shapes(mine, capsys, tmp_path, pi_root, policy):
+    root = tmp_path / "distinct"
+    write_jsonl(root / "a" / "session.jsonl", [
+        claude_entry(claude_bash(command)) for command in (
+            "brew info jq", "brew info ripgrep", "brew info jq --debug", "example-cli status",
+        )
+    ])
+
+    result = run(mine, capsys, root, tmp_path / "missing", policy, "--min-count", "1")
+
+    assert patterns(result) == ["brew info jq", "brew info ripgrep"]
 
 
 @pytest.mark.parametrize(
