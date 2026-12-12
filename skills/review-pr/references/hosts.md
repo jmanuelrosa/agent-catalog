@@ -49,11 +49,12 @@ One in state `PENDING` is a draft the user started in the browser: stop and tell
 
 ```bash
 git fetch origin pull/<n>/head
-git worktree add --detach <dir>/wt FETCH_HEAD
-git -C <dir>/wt rev-parse HEAD
+git rev-parse FETCH_HEAD
+git worktree add --detach <dir>/wt <verified-head-sha>
 ```
 
 The `pull/<n>/head` ref exists for fork PRs too, so no fork remote is added.
+Run the checkout only if `FETCH_HEAD` equals the head SHA used for the pinned diff and you verified that no checkout hook or external content filter would run. Otherwise use the diff-only path. Never follow a symlink from the PR checkout when reading review evidence.
 
 What the base did since the branch point, run after the worktree exists because it moves `FETCH_HEAD`:
 
@@ -136,9 +137,11 @@ If the last call returns any draft note, the user has a review in progress: stop
 
 ```bash
 git fetch origin refs/merge-requests/<iid>/head
-git worktree add --detach <dir>/wt FETCH_HEAD
-git -C <dir>/wt rev-parse HEAD
+git rev-parse FETCH_HEAD
+git worktree add --detach <dir>/wt <verified-head-sha>
 ```
+
+Use the same head verification, filter check and symlink boundary as for GitHub.
 
 ### Publish
 
