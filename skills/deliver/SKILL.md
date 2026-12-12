@@ -103,7 +103,7 @@ Prose that changes something (another base, another split, leave a file out) is 
    - When `GLHOST_CANDIDATES` is set, `header: "GitLab account"`: one option per candidate, labelled `<host> (<account>)`, the one matching `GIT_EMAIL` first. `NOT_LOGGED_IN` instead means leave `repo` out.
    - Unless the arguments already say `track` or `no track`, `header: "Track"`: "Track the PR for comments, CI failures and conflicts?" Options: `Track` (fixes comments, CI failures and conflicts in the background, pushes this branch, and squash-merges it, or uses the repo's merge strategy, once the repo's checks and reviews allow; notifies only when it needs the user, and on merge or close), `Don't track`.
 
-   Read the answer as `The one confirmation` describes. `Leave them out` turns the branch action into `create-from-base`; `Go, staged only` drops every unstaged and untracked file from the commits.
+   Read the answer as `The one confirmation` describes. `Leave them out` turns the branch action into `create-from-base`; `Go, staged only` makes one commit from the index without restaging any file. Offer it only when `STAGED_SNAPSHOT` is available and the branch action is not `create-from-base`.
    `Independent` sets the base to `DEFAULT_BRANCH` and `Stacked` to the current branch, so the Deliver question names the base the recommended Stack option implies; a plain `go` takes that option.
    When a review ran and the answer changes what ships (`Go, staged only`, `Leave them out`, or a redirect that moves files), re-run the review on the final set before step 5, apply the same blocker rule, and rewrite the description's "Review" line from the new findings: the diff that ships must be the diff that was reviewed. This is a consequence of the gate's answer, not a second question.
 
@@ -116,6 +116,7 @@ Prose that changes something (another base, another split, leave a file out) is 
    ```
 
    `action` is `keep`, `create`, `create-from-base` or `rename`; `commits` is empty when the branch already holds the work; paths are relative to the repo root; `pr.repo` is GitLab only (`"gitlab.com-work/group/project"`).
+   For `Go, staged only`, copy `STAGED_SNAPSHOT` from the context read before approval into the top-level `staged_snapshot` field. List all staged paths explicitly, including both paths of a rename. If the snapshot changed, stop and get fresh approval.
    Then run `python3 ~/.claude/skills/deliver/scripts/apply.py <plan path>`. It validates everything before the first write, switches or renames the branch, commits each entry in order, pushes with `-u`, then opens the PR/MR self-assigned to `@me`, or reuses the open one for the branch, and prints `Created: <url>` or `Updated: <url>`.
 
    When it fails, recover without asking as long as the approved scope (files, branch, base) stays the same:

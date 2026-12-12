@@ -267,6 +267,25 @@ def test_an_empty_diff_stays_empty():
 # apply.py: the full run
 
 
+def test_staged_only_never_takes_later_worktree_edits(stubs, repo, tmp_path):
+    git_out(repo, "switch", "-q", "-c", "fix/banner")
+    write(repo, "src/app.ts", "approved\n")
+    git_out(repo, "add", "src/app.ts")
+    context = gather(stubs, repo)
+    token = next((line.partition("=")[2] for line in context.stdout.splitlines()
+                  if line.startswith("STAGED_SNAPSHOT=")), "missing")
+    plan = plan_file(tmp_path, {"action": "keep", "name": "fix/banner"},
+                     [{"files": ["src/app.ts"], "message": "fix: banner"}])
+    plan.write_text(json.dumps({**json.loads(plan.read_text()), "staged_snapshot": token}))
+    write(repo, "src/app.ts", "not approved\n")
+
+    result = execute(stubs, repo, plan)
+
+    assert result.returncode == 0, result.stderr
+    assert (repo / "src/app.ts").read_text() == "not approved\n"
+    assert subprocess.check_output([REAL_GIT, "show", "HEAD:src/app.ts"], cwd=repo, text=True) == "approved\n"
+
+
 def test_a_kept_branch_is_committed_pushed_and_opened_in_order(stubs, repo, tmp_path):
     git_out(repo, "switch", "-q", "-c", "fix/banner")
     write(repo, "src/banner/state.ts")

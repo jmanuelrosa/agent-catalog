@@ -196,11 +196,14 @@ SECRET_COMMANDS = frozenset(
     {"op", "security", "pass", "gopass", "bw", "lpass", "vault", "printenv", "env", "pbpaste"}
 )
 SECRET_WORD = re.compile(r"token|secret|password|credential|keychain")
-# Read-only prefixes whose wildcard would also reach secrets (`kubectl get secret`,
-# `kubectl config view --raw`), so only an exact or longer observed prefix may be allowed.
-WILDCARD_UNSAFE = frozenset(
+# Verb and tool names are only heuristics for triage. Standing shell grants
+# need an explicitly reviewed command shape, including its arguments.
+GRANTABLE_PREFIXES = frozenset(
     tuple(prefix.split())
-    for prefix in ("kubectl get", "kubectl describe", "kubectl config view", "aws configure get")
+    for prefix in (
+        "brew info", "brew list", "brew deps", "brew leaves", "brew outdated", "brew uses",
+        "npm view", "dig", "acli jira workitem view",
+    )
 )
 
 MCP_READ_WORDS = frozenset({"read", "get", "list", "search", "view"})
@@ -481,35 +484,15 @@ def mcp_reason(name):
     return None
 
 
-def common_prefix(key, invocations):
-    """The longest run of shared plain tokens every invocation starts with, never shorter than `key`."""
-    prefix = list(key)
-    shortest = min(len(tokens) for tokens in invocations)
-    for position in range(len(key), shortest):
-        column = {tokens[position] for tokens in invocations}
-        if len(column) != 1:
-            break
-        (token,) = column
-        if not SAFE_TOKEN.fullmatch(token) or token.startswith("-"):
-            break
-        prefix.append(token)
-    return tuple(prefix)
+def exact_rule(tokens):
+    text = " ".join(tokens)
+    if len(text) <= MAX_EXACT_LENGTH and all(SAFE_TOKEN.fullmatch(token) for token in tokens):
+        return text
+    return None
 
 
-def narrowest(key, invocations):
-    """The tightest rule covering every observed invocation of `key`, or None if none is safe."""
-    distinct = set(invocations)
-    if distinct == {key}:
-        return " ".join(key)
-    if len(distinct) == 1:
-        (only,) = distinct
-        text = " ".join(only)
-        if all(SAFE_TOKEN.fullmatch(token) for token in only) and len(text) <= MAX_EXACT_LENGTH:
-            return text
-    prefix = common_prefix(key, distinct)
-    if prefix == key and key in WILDCARD_UNSAFE:
-        return None
-    return " ".join(prefix) + " *"
+def grantable(tokens):
+    return has_prefix(tokens, GRANTABLE_PREFIXES) and not any(token.startswith("-") for token in tokens[1:])
 
 
 def split_rule(rule):
@@ -562,7 +545,7 @@ def policy_reason(kind, pattern, policy):
 def mine(sources, policy, min_count, top):
     """Rank candidates from `{harness: [transcript, ...]}` against a loaded policy."""
     seen = set()
-    shell = defaultdict(list)
+    shell = defaultdict(Counter)
     mcp = defaultdict(list)
     skipped = defaultdict(Counter)
     for harness, files in sources.items():
@@ -583,16 +566,21 @@ def mine(sources, policy, min_count, top):
                 for reason, key, tokens in shell_invocations(value):
                     if reason:
                         skipped[reason][" ".join(key)] += 1
+                    elif exact_rule(tokens) is not None:
+                        shell[tokens][harness] += 1
                     else:
-                        shell[key].append((harness, tokens))
+                        skipped[NOT_READ_ONLY][" ".join(key)] += 1
 
     candidates = []
-    for key, calls in shell.items():
-        pattern = narrowest(key, [tokens for _, tokens in calls])
-        if pattern is None:
-            skipped[SENSITIVE][" ".join(key) + " *"] += len(calls)
-            continue
-        candidates.append(("shell", pattern, Counter(harness for harness, _ in calls)))
+    for tokens, sources_count in shell.items():
+        pattern = " ".join(tokens)
+        if reason := policy_reason("shell", pattern, policy):
+            skipped[reason][pattern] += sum(sources_count.values())
+        elif grantable(tokens):
+            candidates.append(("shell", pattern, sources_count))
+        else:
+            _, key = classify(tokens)
+            skipped[NOT_READ_ONLY][" ".join(key)] += sum(sources_count.values())
     for name, harnesses in mcp.items():
         candidates.append(("mcp", name, Counter(harnesses)))
 

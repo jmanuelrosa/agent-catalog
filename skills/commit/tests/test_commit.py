@@ -110,6 +110,21 @@ def test_a_conventional_working_branch_can_commit(repo, tmp_path):
     assert commit_count(repo) == 2
 
 
+def test_a_literal_filename_with_whitespace_is_committed(repo, tmp_path):
+    path = "src/build\tnotes.txt"
+    write(repo, path)
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"commits": [{"files": [path], "message": "docs: add notes"}]}))
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPTS / "apply.py"), str(plan)],
+        cwd=repo, env=GIT_ENV, capture_output=True, text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert run_git(repo, "show", f"HEAD:{path}").stdout == "content\n"
+
+
 def test_the_default_branch_remains_an_allowed_explicit_choice(repo, tmp_path):
     result = execute(repo, tmp_path, "main", message="chore: update project")
 

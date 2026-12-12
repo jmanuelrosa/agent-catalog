@@ -12,6 +12,7 @@ pure derivation functions from here by path.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -98,6 +99,14 @@ def git(*args, strip=True):
     if proc.returncode != 0:
         return ""
     return proc.stdout.strip() if strip else proc.stdout
+
+
+def staged_snapshot():
+    head = git("rev-parse", "HEAD")
+    index = run(["git", "ls-files", "--stage", "--full-name", "-z"])
+    if not head or index.returncode != 0:
+        return None
+    return hashlib.sha256(f"{head}\0{index.stdout}".encode()).hexdigest()
 
 
 def detect_host(remote):
@@ -475,6 +484,7 @@ def main():
     emit("BASE_FRESH", freshness)
     emit("DEFAULT_BRANCH", default or "<unknown>")
     emit("BRANCH", branch)
+    emit("STAGED_SNAPSHOT", staged_snapshot() or "unavailable")
     emit("BRANCH_CONVENTION", branch_convention(branch, default or base))
     emit("UPSTREAM", tracking or "<none>")
     emit("WORKTREE", "dirty" if status else "clean")

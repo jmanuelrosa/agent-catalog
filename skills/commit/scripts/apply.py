@@ -90,13 +90,8 @@ def unplanned(staged, files, prefix=""):
     The index lists paths from the repo root and the plan from the working directory,
     so `prefix` is `git rev-parse --show-prefix`.
     """
-    planned = [os.path.normpath(os.path.join(prefix, f)) for f in files]
-    if "." in planned:
-        return []
-    return [
-        path for path in staged
-        if path and not any(path == p or path.startswith(p + "/") for p in planned)
-    ]
+    planned = {os.path.normpath(os.path.join(prefix, f)) for f in files}
+    return [path for path in staged if path and path not in planned]
 
 
 def main():
@@ -113,14 +108,16 @@ def main():
     validate_branch()
 
     for i, c in enumerate(commits, 1):
-        add = run(["git", "add", "--"] + c["files"])
+        add = run(["git", "--literal-pathspecs", "add", "--"] + c["files"])
         if add.returncode != 0:
             fail(f"commit {i}: git add failed:\n{add.stderr}")
-        staged = run(["git", "diff", "--cached", "--name-only"])
-        if not staged.stdout.strip():
+        staged = run(["git", "diff", "--cached", "--no-renames", "--name-only", "-z"])
+        if staged.returncode != 0:
+            fail(f"commit {i}: cannot inspect the index: {staged.stderr}")
+        if not staged.stdout:
             fail(f"commit {i}: nothing staged after git add {' '.join(c['files'])}")
         prefix = run(["git", "rev-parse", "--show-prefix"]).stdout.strip()
-        stray = unplanned(staged.stdout.split("\n"), c["files"], prefix)
+        stray = unplanned(staged.stdout.split("\0"), c["files"], prefix)
         if stray:
             fail(
                 f"commit {i}: the index also holds paths outside this commit's plan, staged earlier "

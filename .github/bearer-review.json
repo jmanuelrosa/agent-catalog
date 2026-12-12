@@ -401,7 +401,7 @@
       ]
     },
     "skills/commit/scripts/apply.py": {
-      "sha256": "0b25df65b7b6774fd75b913ff153e0d4d8232e03572a7d3a48a218d886934f54",
+      "sha256": "78fc8e7743cf56fa9fbea20e74b9037f9f69105744db20192c6412c323f65f41",
       "fingerprints": [
         "da2ba6d32e52f81765d77b606462c8b8_0",
         "f40ded704115eaca3e693a269fe79335_0"
@@ -533,20 +533,20 @@
       ]
     },
     "skills/pr/scripts/apply.py": {
-      "sha256": "cfeed928cfb42809e36af51c843c2d461176b76e7fb00679493ebe102d7acaf6",
+      "sha256": "43f030c651abcfc0f00e05602d30087863ea097482493faff2aaf541697510d4",
       "fingerprints": [
         "0f865c6fd6cacc032de718ed9c9eed63_0",
         "102300526b69bfa14084d7c2b1531928_0"
       ]
     },
     "skills/pr/scripts/context.py": {
-      "sha256": "845ed7a4ce08cb9fa88178f34d2f3f3e9a20ed55c98eaf99cd8b49500b82e156",
+      "sha256": "db864de1314bb348e3d9a42e375d947f3f79bcd5a8c031706008d8f48e86d3f1",
       "fingerprints": [
         "82032e23f4e5a01b9a78e3bd31ac4243_0"
       ]
     },
     "skills/deliver/scripts/apply.py": {
-      "sha256": "acfc6f96a11d5294ae21ddd5df0142111d92386b70892cff914c5b1ef842528a",
+      "sha256": "8c8dd9358172cc8f5930cf0af2db677f9d668b58433921eb0d59fc025edfd381",
       "fingerprints": [
         "1ddfdb4db580d35706ebe216c5fdd304_0",
         "95840599cda725fe8569668bbe9534ec_0",
@@ -554,7 +554,7 @@
       ]
     },
     "skills/deliver/scripts/context.py": {
-      "sha256": "1d9120ff5cd181250b239fb9fbf112b904bd5e0c6b1324e32776dfb6f3421fd6",
+      "sha256": "32e27cb79a0c5f04d0e00f6ad95c5d822e676047592cd0d30de3d22719d56de4",
       "fingerprints": [
         "38e081ddef162c752b601a7feeec9703_0"
       ]

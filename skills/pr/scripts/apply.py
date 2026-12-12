@@ -218,7 +218,7 @@ def load_plan(path):
         fail("plan must be a JSON object", EXIT_USAGE)
     if plan.get("host") not in HOSTS:
         fail(f"host must be one of {', '.join(HOSTS)}", EXIT_USAGE)
-    for key in ("base", "branch", "title", "body_file"):
+    for key in ("base", "branch", "head", "title", "body_file"):
         if not str(plan.get(key) or "").strip():
             fail(f"plan is missing {key}", EXIT_USAGE)
     return plan
@@ -248,6 +248,9 @@ def main():
     validate_text("title", plan["title"])
     validate_text("body", body)
     validate_branch(plan["base"])
+    head = run(["git", "rev-parse", "HEAD"])
+    if head.returncode != 0 or head.stdout.strip() != plan["head"]:
+        fail("branch head changed since approval; review the new head before publishing", EXIT_BLOCKED)
 
     if not skip_push:
         push = push_argv(plan["host"], plan["branch"])

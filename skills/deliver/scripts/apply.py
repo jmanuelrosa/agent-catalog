@@ -254,40 +254,41 @@ def finish_merge():
 
 def unplanned(staged, files):
     """`git commit` takes the whole index, so anything staged beyond the plan rides along."""
-    planned = [os.path.normpath(f) for f in files]
-    if "." in planned:
-        return []
-    return [
-        path for path in staged
-        if path and not any(path == p or path.startswith(p + "/") for p in planned)
-    ]
+    planned = {os.path.normpath(f) for f in files}
+    return [path for path in staged if path and path not in planned]
 
 
 def stage(files):
     """git add cannot name a path that is gone from the worktree, so a deletion goes through git rm --cached."""
     present = [f for f in files if os.path.lexists(f)]
     gone = [f for f in files if not os.path.lexists(f)]
-    added = git("add", "--", *present) if present else None
+    added = git("--literal-pathspecs", "add", "--", *present) if present else None
     if added is not None and added.returncode != 0:
         return added
     for path in gone:
         if git("cat-file", "-e", f"HEAD:{path}").returncode != 0:
-            return git("add", "--", path)
-        removed = git("rm", "--cached", "-q", "--ignore-unmatch", "--", path)
+            return git("--literal-pathspecs", "add", "--", path)
+        removed = git("--literal-pathspecs", "rm", "--cached", "-q", "--ignore-unmatch", "--", path)
         if removed.returncode != 0:
             return removed
     return added or git("status", "--porcelain")
 
 
-def commit_all(commits):
+def commit_all(commits, staged_snapshot=None):
     for i, commit in enumerate(commits, 1):
-        added = stage(commit["files"])
-        if added.returncode != 0:
-            fail(f"commit {i}: git add failed:\n{added.stderr}", EXIT_COMMIT_FAILED)
-        staged = git("diff", "--cached", "--name-only").stdout.split("\n")
-        if not any(staged):
+        if staged_snapshot is not None:
+            if CONTEXT.staged_snapshot() != staged_snapshot:
+                fail("staged snapshot changed since approval; show the current index before proceeding", EXIT_BLOCKED)
+        else:
+            added = stage(commit["files"])
+            if added.returncode != 0:
+                fail(f"commit {i}: git add failed:\n{added.stderr}", EXIT_COMMIT_FAILED)
+        staged = git("diff", "--cached", "--no-renames", "--name-only", "-z")
+        if staged.returncode != 0:
+            fail(f"commit {i}: cannot inspect the index: {staged.stderr}", EXIT_COMMIT_FAILED)
+        if not staged.stdout:
             fail(f"commit {i}: nothing staged after git add {' '.join(commit['files'])}", EXIT_COMMIT_FAILED)
-        stray = unplanned(staged, commit["files"])
+        stray = unplanned(staged.stdout.split("\0"), commit["files"])
         if stray:
             fail(
                 f"commit {i}: the index also holds paths outside this commit's plan: {', '.join(stray)}. "
@@ -441,8 +442,16 @@ def main():
         validate_commits(commits)
         action, branch = validate_branch_plan(
             plan["branch"], base, lambda name: CONTEXT.branch_pr(host, name, repo))
+        staged_snapshot = plan.get("staged_snapshot")
+        if "staged_snapshot" in plan:
+            if not isinstance(staged_snapshot, str) or re.fullmatch(r"[0-9a-f]{64}", staged_snapshot) is None:
+                fail("staged-only delivery needs the approved staged snapshot", EXIT_USAGE)
+            if len(commits) != 1 or action == "create-from-base":
+                fail("staged-only delivery needs one commit on the current head", EXIT_BLOCKED)
+            if CONTEXT.staged_snapshot() != staged_snapshot:
+                fail("staged snapshot changed since approval; show the current index before proceeding", EXIT_BLOCKED)
         switch_branch(action, branch, base_ref)
-        commit_all(commits)
+        commit_all(commits, staged_snapshot)
     else:
         _, branch = validate_branch_plan({"action": "keep"}, base)
 
