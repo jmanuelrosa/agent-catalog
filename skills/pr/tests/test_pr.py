@@ -73,7 +73,7 @@ sys.stdout.write(os.environ["PR_STUB_URL"] + "\\n")
 
 
 def run_git(cwd, *args):
-    subprocess.run(
+    return subprocess.run(
         [REAL_GIT, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
         cwd=cwd,
         check=True,
@@ -460,6 +460,7 @@ def plan_file(project, tmp_path, **overrides):
         "host": "gh",
         "base": "main",
         "branch": current_branch(project),
+        "head": run_git(project, "rev-parse", "HEAD").stdout.strip(),
         "title": "fix: flicker",
         "body_file": str(body),
     }
@@ -467,6 +468,18 @@ def plan_file(project, tmp_path, **overrides):
     path = tmp_path / "plan.json"
     path.write_text(json.dumps(plan))
     return path
+
+
+def test_a_branch_that_moved_after_approval_is_not_pushed(stubs, branch_ready, tmp_path):
+    plan = plan_file(branch_ready, tmp_path)
+    write(branch_ready, "src/app.ts", "export const a = 3\n")
+    commit(branch_ready, "fix: update flicker")
+
+    result = execute(stubs, branch_ready, plan)
+
+    assert result.returncode == apply_pr.EXIT_BLOCKED
+    assert "changed since approval" in result.stderr
+    assert stubs.calls() == []
 
 
 def test_a_nonstandard_branch_is_rejected_before_push(stubs, pr_repo, tmp_path):

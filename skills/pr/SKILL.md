@@ -71,11 +71,12 @@ Everything left in this file is judgment: what the description says, whether a c
 4. **Push and open the PR/MR** (single call after `Go`). **Write** the filled description to `/tmp/claude/pr-body-<repo>-<suffix>.md` and the plan to `/tmp/claude/pr-plan-<repo>-<suffix>.json` (`<suffix>` random once per run; `/tmp/claude/` is shared across sessions). Never a HEREDOC for either: the harness escapes `!` and other shell-special characters, and the Write tool bypasses the shell.
 
    ```json
-   {"host": "gh", "base": "main", "branch": "fix/gh-456-banner", "title": "fix(consent): banner not persisting", "body_file": "/tmp/claude/pr-body-app-a1b2c3.md"}
+   {"host": "gh", "base": "main", "branch": "fix/gh-456-banner", "head": "<HEAD_SHA>", "title": "fix(consent): banner not persisting", "body_file": "/tmp/claude/pr-body-app-a1b2c3.md"}
    ```
 
    `repo` is GitLab only, and only when step 1 resolved one: `"repo": "gitlab.com-work/group/project"`.
 
+   Copy `head` from the context read before approval. If the branch changes, show the new plan and get fresh approval.
    Then run `python3 ~/.claude/skills/pr/scripts/apply.py /tmp/claude/pr-plan-<repo>-<suffix>.json`. It validates the title and body (attribution lines, em/en dashes) and the branch (`.claude/tasks/` state, cleartext secrets), pushes with `-u`, then creates the PR/MR self-assigned to `@me` and prints the URL.
 
    - Never `--no-verify`. On a real pre-push failure (lint, types, tests), surface the full output and stop.

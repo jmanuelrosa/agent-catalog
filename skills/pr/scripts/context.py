@@ -392,13 +392,15 @@ def main():
     if not base_ref:
         fail(f"base branch {base} resolves to nothing locally, fetch it first", EXIT_NO_BASE)
 
-    files = [line for line in git("diff", "--name-only", f"{base_ref}...HEAD").splitlines() if line]
+    head = git("rev-parse", "HEAD")
+    files = [line for line in git("diff", "--name-only", f"{base_ref}...{head}").splitlines() if line]
     derived = derive_title(branch, files)
 
     print("== target ==")
     emit("HOST", host)
     emit("BASE", base)
     emit("BRANCH", branch)
+    emit("HEAD_SHA", head)
     emit("BRANCH_CONVENTION", "ok" if derived["conventional"] else "nonstandard")
     emit("WORKTREE", "dirty" if git("status", "--porcelain", "--untracked-files=no") else "clean")
     emit("TYPE", derived["type"])
@@ -439,13 +441,13 @@ def main():
         print(template.read_text(), end="")
 
     print("\n== commits ==")
-    print(git("log", f"{base_ref}..HEAD", "--pretty=%h %s") or "<no commits on this branch>")
+    print(git("log", f"{base_ref}..{head}", "--pretty=%h %s") or "<no commits on this branch>")
 
     print("\n== changed files (stat) ==")
-    print(git("diff", f"{base_ref}...HEAD", "--stat"))
+    print(git("diff", f"{base_ref}...{head}", "--stat"))
 
     print("\n== diff (noisy paths excluded, capped per file) ==")
-    diff = git("diff", f"{base_ref}...HEAD", "--", ".", *EXCLUDES, strip=False)
+    diff = git("diff", f"{base_ref}...{head}", "--", ".", *EXCLUDES, strip=False)
     print(cap_per_file(diff, DIFF_FILE_CAP, DIFF_BYTE_CAP))
 
     return EXIT_OK
