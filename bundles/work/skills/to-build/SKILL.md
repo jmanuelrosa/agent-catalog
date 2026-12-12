@@ -56,8 +56,8 @@ For each subtask of this session's repos, one repo at a time, in order (or only 
    - Every later subtask is re-hashed against those locks before it is marked `done`. A changed lock goes back to its seat to restore the test and change the code instead. A seat that holds the test itself is wrong raises a blocker; only the test subtask's seat amends it, and the lock is recorded again.
 4. A seat that returns a question or a needed decision, a check that fails the same way twice, or a subtask that needs a file it does not own is a blocker. [Resolve it](#resolve-a-blocker); the run does not stop for it.
 
-Subtasks run one at a time.
-Only subtasks marked `Independent: yes` may be dispatched together, and only when their dependencies are done.
+**Parallel batches.** Before starting a subtask, collect every subtask of this session's repos that is ready (its dependencies `done`, itself neither `done` nor `blocked`) and marked `Independent: yes`. When there are two or more, mark them all `in-progress` and dispatch them together, one seat each in a single message so they run at once, each brief naming only its own repo's worktree. When they have all returned, take step 3 for each in turn, running the `Done when` checks one at a time, since checks sharing a worktree can contend. A subtask marked `no` runs alone, never beside a batch, and a subtask this session builds itself never runs beside seats.
+A subtask named in ARGUMENTS runs alone.
 
 ## Resolve a blocker
 

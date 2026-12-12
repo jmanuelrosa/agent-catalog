@@ -23,10 +23,16 @@ An `approved` subtask list is not rewritten; changes to it are proposed and logg
 2. **Inventory the seats.** List the staff-engineer agents actually installed (project and user agent directories). Only an installed seat can own a subtask.
 3. **Cut the subtasks.** Each subtask is one repo, one seat, and small enough to verify alone. Route by what the subtask changes: tests to qa, migrations and schema to database, pipelines and containers to platform, infrastructure as code to cloud, alerts and SLOs to sre, design tokens and shared components to design, build tooling to dx, and the application slice to frontend or backend, which also cover a slice whose specialist is not installed.
 4. **Tests first.** For every criterion verified by a test, the first subtask covering it writes that test, as its own subtask owned by the qa seat when one is installed, otherwise by the seat that implements the criterion. Its `Done when` is the test running and failing for the missing behaviour, and its `Locks` lists the test files. The subtasks that implement the criterion `Depends on` it and never own those files.
-5. **One owner per file.** If two subtasks need the same file, merge them or order them with `Depends on`. Mark a subtask `Independent: yes` only when it shares no file and no contract with any other open subtask.
-6. **Tie every subtask to the ticket.** Each subtask names the acceptance criteria it covers, and every criterion is covered by at least one subtask. A subtask that covers none is either missing a criterion or out of scope; say which.
-7. **Write `subtasks.md`** from `../lets-work/references/templates/subtasks.md` with `status: draft`, subtasks numbered `T-<nnn>.1` onward in execution order, each with a `Done when` the seat can run. Each subtask gets one row in the table at the top (a title of about six words, its repo, seat and dependencies, `todo`, empty times) and one section below it with the full title.
-8. **Stop.** Show the list, the criteria coverage and the order. On approval set `status: approved` with the date. Write no code and dispatch no seat.
+5. **One owner per file.** If two subtasks need the same file, merge them or order them with `Depends on`.
+6. **Mark what can run in parallel.** Two subtasks can run at the same time when neither reaches the other through `Depends on`, directly or through others. Mark a subtask `Independent: yes` when it is safe beside every such subtask, and `no` otherwise:
+   - it owns none of their files, and its `Done when` writes none of them;
+   - it does not create or change, in code, a contract one of them reads (a type, schema, route, exported API or generated client); reading or testing a contract that `subtasks.md`, a spec or a landed ticket already states is fine;
+   - its `Done when` does not compete with theirs for one stateful resource of the worktree: a test database its suite resets, a fixed port, a lockfile, generated output, a migration run.
+
+   Decide it per subtask from what it owns and runs, never as a blanket `no`. Test-first subtasks of one repo that add cases to different files and run isolated suites are the usual `yes`.
+7. **Tie every subtask to the ticket.** Each subtask names the acceptance criteria it covers, and every criterion is covered by at least one subtask. A subtask that covers none is either missing a criterion or out of scope; say which.
+8. **Write `subtasks.md`** from `../lets-work/references/templates/subtasks.md` with `status: draft`, subtasks numbered `T-<nnn>.1` onward in execution order, each with a `Done when` the seat can run. Each subtask gets one row in the table at the top (a title of about six words, its repo, seat and dependencies, `todo`, empty times) and one section below it with the full title.
+9. **Stop.** Show the list, the criteria coverage and the order, with the subtasks that will run together grouped into batches. On approval set `status: approved` with the date. Write no code and dispatch no seat.
 
 ## Rules
 

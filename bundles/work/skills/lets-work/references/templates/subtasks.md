@@ -16,7 +16,7 @@ Approved by the user on <YYYY-MM-DD>, or not yet.
 
 - **Covers:** <AC numbers>
 - **Owns:** <files or directories; one owner per file>
-- **Independent:** <yes | no; only "yes" subtasks may run in parallel>
+- **Independent:** <yes | no; "yes" when it is safe beside every subtask not ordered with it by Depends on; the build runs ready "yes" subtasks together>
 - **Done when:** <a check the seat can run>
 - **Locks:** <test-first subtasks only: the test files no later subtask may edit; the build appends @<hash> to each once the subtask is done; none otherwise>
 - **Blocked:** <written by the build when the subtask is blocked: the question, what the documents say with their ids, the options, the recommended one and why>
