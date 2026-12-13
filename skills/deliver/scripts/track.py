@@ -647,6 +647,7 @@ def commit_and_push(pr, prep, message):
     if pushed.returncode != 0:
         return f"push to {branch} was rejected: {pushed.stderr.strip()[:200]}"
     pr["last_push"] = head
+    pr["unreviewed_head"] = head
     return None
 
 
@@ -699,6 +700,9 @@ def finalize(pr, state, notify_enabled):
     write_drafts(pr, drafts)
     drop_prep(pr)
     escalate(pr, reasons, notify_enabled)
+    if pr.get("merge") and pr.get("unreviewed_head") and notify_enabled:
+        notify(f"pr-track: {short_name(pr)} pushed a fix",
+               f"merge waits for you: review it, then `prt merge {pr['number']}`")
     return "pushed" if pr.get("last_push") else "no change"
 
 
@@ -766,6 +770,7 @@ def merge_blockers(pr, now):
         (not pr.get("attention"), "waiting on the user"),
         (now - pr.get("quiet_since", now) >= SETTLE_SECONDS, "settling"),
         (pr.get("merge_failed_sha") != snap.get("head_sha"), "merge already failed at this commit"),
+        (pr.get("unreviewed_head") != snap.get("head_sha"), "the tracker pushed the head and you have not approved it"),
     ]
     return [reason for ok, reason in checks if not ok]
 
@@ -937,6 +942,9 @@ def cmd_merge(args):
             return EXIT_NOT_FOUND
         pr = state["prs"][key]
         pr["merge"] = not args.off
+        if pr["merge"]:
+            # Turning merging on is the user's approval of whatever the tracker pushed.
+            pr.pop("unreviewed_head", None)
         blockers = merge_blockers(pr, int(time.time())) if pr["merge"] else []
     if not pr["merge"]:
         ui.ok(f"{short_name(pr)} will not be merged automatically")
@@ -972,7 +980,9 @@ def status_line(pr):
         bits.append(f"{pr['agent']} working")
     if pr.get("drafts"):
         bits.append(f"{pr['drafts']} reply drafts")
-    if pr.get("merge"):
+    if pr.get("merge") and pr.get("unreviewed_head") == snap.get("head_sha"):
+        bits.append("auto-merge held for your review")
+    elif pr.get("merge"):
         bits.append("auto-merge")
     if watched(pr):
         bits.append("watched in session")

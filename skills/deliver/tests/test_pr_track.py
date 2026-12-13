@@ -5,6 +5,7 @@ case reaches GitHub or GitLab, and no agent is ever started: dispatch is swapped
 for a recorder. Commit, push and take run real git against a throwaway bare origin.
 """
 
+import argparse
 import importlib.util
 import json
 import subprocess
@@ -288,6 +289,7 @@ def test_finalize_commits_pushes_and_replies_only_to_bots(state_home, repo, repl
     assert outcome == "pushed"
     assert git("log", "-1", "--format=%s", "origin/feature/thing", cwd=repo) == "fix(a): bump x"
     assert git("show", "origin/feature/thing:a.py", cwd=repo) == "x = 2"
+    assert pr["unreviewed_head"] == git("rev-parse", "origin/feature/thing", cwd=repo)
     assert [(author, resolve) for author, _, resolve in replies] == [("coderabbitai", True)]
     assert "on behalf of @me" in replies[0][1]
     assert "Done." in (track.pr_dir(KEY) / "drafts.md").read_text()
@@ -426,6 +428,28 @@ def test_pending_work_and_escalations_block_the_merge():
     assert track.merge_blockers(pr, 10 * track.SETTLE_SECONDS) == []
     assert "work in progress" in track.merge_blockers(pr | {"pending": [{}]}, 10 * track.SETTLE_SECONDS)
     assert "waiting on the user" in track.merge_blockers(pr | {"attention": [{}]}, 10 * track.SETTLE_SECONDS)
+
+
+def test_a_head_the_tracker_pushed_waits_for_approval(state_home, remote, monkeypatch):
+    merged = _merge_pr(state_home, remote, monkeypatch)
+    head = track.load_state()["prs"][KEY]["snapshot"]["head_sha"]
+    with track.locked_state() as state:
+        state["prs"][KEY]["unreviewed_head"] = head
+    clock(monkeypatch, 1, 1 + track.SETTLE_SECONDS, 2 + track.SETTLE_SECONDS, 3 + 2 * track.SETTLE_SECONDS)
+    track.cmd_poll(POLL)
+    track.cmd_poll(POLL)
+    assert merged == []
+    assert "held for your review" in track.status_line(track.load_state()["prs"][KEY])
+    track.cmd_merge(argparse.Namespace(ref=str(7), off=False))
+    track.cmd_poll(POLL)
+    assert merged == [KEY]
+
+
+def test_a_later_push_by_the_user_releases_the_hold():
+    pr = {"snapshot": track.snapshot_of(snapshot(**READY)), "quiet_since": 0}
+    held = pr | {"unreviewed_head": pr["snapshot"]["head_sha"]}
+    assert "the tracker pushed the head and you have not approved it" in track.merge_blockers(held, 10 * track.SETTLE_SECONDS)
+    assert track.merge_blockers(pr | {"unreviewed_head": "an-older-sha"}, 10 * track.SETTLE_SECONDS) == []
 
 
 def test_merge_github_pins_the_head_commit_and_the_allowed_method(monkeypatch):
