@@ -348,6 +348,8 @@ def test_a_nonstandard_branch_is_renamed_before_committing(stubs, repo, tmp_path
 
     assert result.returncode == apply_deliver.EXIT_OK, result.stderr
     assert git_out(repo, "branch", "--show-current") == "fix/a"
+    assert git_out(repo, "branch", "--list", "my-work") != ""
+    assert "git branch -D my-work" in result.stdout
 
 
 def test_existing_commits_alone_are_pushed_and_opened(stubs, repo, tmp_path):

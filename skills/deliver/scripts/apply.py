@@ -184,12 +184,13 @@ def validate_branch_plan(branch, base, pull_request=None):
 def switch_branch(action, name, base_ref):
     if action == "keep":
         return
-    if action == "create":
+    previous = git("branch", "--show-current").stdout.strip()
+    if action in ("create", "rename"):
+        # A rename is a new branch at HEAD: git branch -m must rewrite .git/config, which the
+        # agent sandbox refuses to write, and it fails only after moving the ref.
         argv = ["switch", "-c", name]
     elif action == "create-from-base":
         argv = ["switch", "--no-track", "-c", name, base_ref]
-    else:
-        argv = ["branch", "-m", name]
     result = git(*argv)
     if result.returncode != 0:
         hint = ""
@@ -200,6 +201,8 @@ def switch_branch(action, name, base_ref):
             )
         fail(f"git {' '.join(argv)} failed, nothing was committed:\n{result.stderr}{hint}", EXIT_BLOCKED)
     print(f"Branch: {name}")
+    if action == "rename":
+        print(f"  {previous} is left in place; delete it from your terminal: git branch -D {previous}")
 
 
 def conflicts_with(base_ref):
