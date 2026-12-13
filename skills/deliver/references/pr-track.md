@@ -10,7 +10,7 @@ The user's shell has `prt` as a shortcut for the same script.
 | Command | Does |
 |---|---|
 | `track.py add <url> --agent <claude\|pi\|codex>` | Start tracking, merging included. Run it from the PR's repo. `--agent` names the harness you are running in, which is the one that reacts later |
-| `track.py merge <ref> [--off]` | `--off` keeps tracking a PR without merging it; without it, merging is back on and it prints what the merge is still waiting for |
+| `track.py merge <ref> [--off]` | `--off` keeps tracking a PR without merging it; without it, merging is back on, it approves a head the tracker pushed, and it prints what the merge is still waiting for |
 | `track.py ls` | Tracked PRs with state, CI, reply drafts, and every "needs you" item |
 | `track.py ack <ref>` | Clear a PR's "needs you" items once the user has dealt with them |
 | `track.py drafts <ref>` | The replies drafted for teammates, with the comment each answers |
@@ -39,6 +39,7 @@ The user hears about a PR (a macOS notification, plus a "needs you" line in `ls`
 - it is stuck: CI still failing after `PR_TRACK_MAX_CI_ATTEMPTS` fixes, the daily run cap (`PR_TRACK_MAX_RUNS`) reached, a run that wrote no result, or a commit or push that failed
 - a reviewer requested changes
 - a merge failed (once per commit)
+- it pushed a fix to a PR set to merge, since that merge now waits for you (a notification only, so `ls` shows it as held rather than as needing you)
 
 ### Merging
 
@@ -50,6 +51,7 @@ A tracked PR is merged by the script, never by a model, once every one of these 
 - its base is the default branch, so a stacked child waits until its parent merges and the host retargets it
 - no event is pending, no run is in progress, no work is kept, and nothing is waiting on the user
 - nothing changed for `PR_TRACK_SETTLE` seconds, so a fresh push gets its checks registered first
+- the head is not a commit the tracker pushed itself, unless `track.py merge <ref>` approved it after the push; a later push of your own releases it too
 
 A stacked child shipped by `/deliver` targets its parent's branch, never the default, which is what makes `parent-merged` fire when the parent lands.
 
@@ -57,6 +59,7 @@ GitHub merges with `--match-head-commit`, so a push that lands in between makes 
 The method is squash when the repo allows it, otherwise whichever of merge or rebase it allows. GitLab squashes unless the project forbids squashing, and otherwise follows the project's merge method.
 The branch is never deleted by the script; the repo's own auto-delete setting decides.
 Merging follows the repo's rules, so a repo that requires no review merges on green CI and resolved threads.
+The hold on the tracker's own pushes is what keeps such a repo from merging a commit no human has read.
 
 Pushes are plain fast-forward pushes of the PR's own head branch: never forced, never to the base or default branch.
 A rejected push (the user pushed meanwhile) keeps the work for `take` and says so.
