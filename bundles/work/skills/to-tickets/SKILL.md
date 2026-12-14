@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: Cut specs into local tickets - proposes the ticket list for approval, then writes and reviews one ticket at a time, each with frontmatter, context, description and acceptance criteria that name how they are verified. Also writes a single ticket for a bug or a small change with no spec. Use when the user wants to create, write, review or revise tickets for a work.
+description: Cut specs into local tickets - maps the code each ticket touches and cuts them so as many as possible can be built at the same time, proposes the ticket list with its waves for approval, then writes and reviews one ticket at a time, each with frontmatter, context, description and acceptance criteria that name how they are verified. Also writes a single ticket for a bug or a small change with no spec. Use when the user wants to create, write, review or revise tickets for a work.
 argument-hint: "<work-id> [T-<nnn> | S-<nn>]"
 disable-model-invocation: true
 ---
@@ -22,17 +22,23 @@ A work with no specs is normal: interview the user for the tickets they describe
 A ticket with `status: imported` was brought in by `/lets-work` from Jira or an issue; it gets a challenge pass, not a rewrite.
 
 1. Read its verbatim original in `sources.md` beside the mapped `ticket.md`, and check the mapping lost nothing.
-2. Apply the verification bar below to every criterion, and check the ticket against the specs and the RFC above it when they exist: gaps, contradictions, terms not in `glossary.md`.
+2. Apply the verification bar below to every criterion, and check the ticket against the specs and the RFC above it when they exist: gaps, contradictions, terms not in `glossary.md`. Fill `touches` and `provides` from a code scan, as for a new list.
 3. Put what you find to the user in rounds, each with a recommended answer, and log every answer in `ticket.log.md` before the next round.
 4. Apply the changes the user accepts, and set the status to `todo` in the ticket and its row in `tickets/INDEX.md`. The external ticket is not touched; telling the tracker is the user's step.
 
 ## The list first
 
-1. Propose the tickets: title, type, the spec ids each one implements, priority, and `blocked-by`. Cut so that each ticket ships alone, as one PR per repo, and leaves the system working.
-2. Check coverage both ways and show it: every behaviour statement of the specs in scope lands in a ticket, and every ticket traces to a spec or to an explicit user request.
+1. **Map the surface.** Send a read-only search agent into each repo the specs touch to locate the modules, files and contracts each candidate ticket would change, and save what matters as `SRC` entries in the work's `sources.md` (paths, commit hash, what was learned). A work with no code yet skips this and says so.
+2. **Propose the tickets:** title, type, the spec ids each one implements, priority, `blocked-by`, `touches` and `provides`. Cut so that each ticket ships alone, as one PR per repo, and leaves the system working, and so that as many tickets as possible can be built at the same time:
+   - `blocked-by` names only a real dependency: the ticket consumes a contract another one provides, both change the same file, or a migration has to land first.
+   - A consumed contract that an accepted spec already pins does not block: the ticket builds against the spec.
+   - A contract no spec pins, consumed by two or more tickets, is cut as its own thin ticket, so its consumers can start together once it lands.
+   - Two tickets whose `touches` overlap, with no `blocked-by` between them, are merged, ordered, or kept with an overlap warning; the user decides.
+3. **Show the shape** beside the list: the waves as the conventions define them, the critical path (the longest `blocked-by` chain), the widest wave, and any overlap left.
+4. Check coverage both ways and show it: every behaviour statement of the specs in scope lands in a ticket, and every ticket traces to a spec or to an explicit user request.
    Every `product-gap` entry of `rfc.log.md` lands in a ticket too, as an open acceptance-criteria question carrying the RFC's recommendation, for the product side to answer.
-3. Let the user reshape the list. Create nothing until they approve it.
-4. On approval, write `tickets/INDEX.md` from `../lets-work/references/templates/tickets-index.md` with one row per approved ticket (a title of about six words, its type, priority, `blocked-by` and spec ids, `todo`, empty times), added below the existing rows when the index exists.
+5. Let the user reshape the list. Create nothing until they approve it.
+6. On approval, write `tickets/INDEX.md` from `../lets-work/references/templates/tickets-index.md` with one row per approved ticket (a title of about six words, its type, priority, `blocked-by` and spec ids, `todo`, empty times), added below the existing rows when the index exists.
 
 ## One ticket at a time
 
@@ -42,6 +48,7 @@ For each approved ticket, create `tickets/T-<nnn>-<slug>/ticket.md` from `../let
 - **Steps to reproduce** exists only for `type: bug`.
 - **Acceptance criteria** are checkboxes numbered `AC-1`, `AC-2`, each ending with `Verified by:` and a method that can actually be carried out: a command, a named test, or a behaviour observable at a stated place.
 - **Out of scope** names the neighbouring work this ticket leaves alone.
+- **`touches` and `provides`** come from the approved list. A correction made while writing the ticket is shown to the user, since it can change the waves.
 
 Show each ticket to the user before moving to the next.
 Log their corrections and any decision made on the way in `ticket.log.md`, and update the ticket's row in `tickets/INDEX.md` when one of its fields changed.
@@ -59,4 +66,6 @@ A ticket with a rejected criterion stays out of `todo` until it is fixed.
 
 ## Finish
 
-Show `tickets/INDEX.md`, name the one that can start now, and point to `/to-subtasks <work-id> T-<nnn>`.
+Show `tickets/INDEX.md` and the waves, then list every ticket that is ready, as the conventions define it, highest priority first.
+When two or more are ready, give each one its start command for Claude Code and for Pi from the conventions' [parallel tickets](../lets-work/references/conventions.md), and suggest starting at most three at once.
+When only one is ready, point to `/to-subtasks <work-id> T-<nnn>` in this session.
