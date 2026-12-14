@@ -23,7 +23,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/to-subtasks` | a ticket is about to be built | the ticket, the code | `subtasks.md` |
 | `/to-build` | the subtask list is approved | `subtasks.md` | `subtasks.md`, evidence in `ticket.md` |
 | `/to-review` | your draft PR is up and CI is green | the PR diff, the ticket | `reviews/R<n>/round.md` |
-| `/to-triage` | a round is open, or reviewers commented on your PR | the round, the PR comments | the round, new tickets for deferred items |
+| `/to-triage` | a round is open, or reviewers commented on your PR | the round, the PR comments, the work's specs, RFC and earlier rounds | the round, new tickets for deferred items |
 | `/to-archive` | the work is finished | the work directory | the archive |
 
 Every skill takes a work id, or the path of a document that carries one.
@@ -149,7 +149,7 @@ One ticket, from plan to merge:
 /to-compact resume consent-v2 T-001
 /ship                              your own command: draft PR
 /to-review consent-v2 T-001        once CI is green: round R1
-/to-triage consent-v2 T-001        rule on each item, fixes applied at the end
+/to-triage consent-v2 T-001        confirm what the docs settle, rule on the rest, fixes applied at the end
 /ship                              your own command: push the fixes
 /to-triage consent-v2 T-001 comments   a teammate reviewed: round R2
 /to-archive consent-v2
