@@ -31,7 +31,7 @@ const stages = [
   {
     skill: 'to-tickets',
     title: 'cuts tickets you can check',
-    does: 'Every acceptance criterion names how it is verified: a command, a test, or an observable behaviour.',
+    does: 'Every acceptance criterion names how it is verified: a command, a test, or an observable behaviour. Tickets are cut so most can be built at the same time, and every ready one gets its own start command.',
     writes: ['tickets/INDEX.md', 'tickets/T-001-…/ticket.md'],
   },
   {
@@ -152,7 +152,7 @@ const stages = [
       { kind: 'out', text: '  specs/INDEX.md' },
       { kind: 'out', text: '  specs/S-01-<slug>.md   S-01-<slug>.log.md' },
       { kind: 'out', text: '  tickets/INDEX.md' },
-      { kind: 'out', text: '  tickets/T-001-<slug>/ticket.md   ticket.log.md   subtasks.md' },
+      { kind: 'out', text: '  tickets/T-001-<slug>/ticket.md   ticket.log.md   subtasks.md   sources.md' },
       { kind: 'out', text: '  tickets/T-001-<slug>/reviews/R1/round.md' },
       { kind: 'out', text: '  tickets/T-001-<slug>/reviews/R2/round.md' },
     ]}

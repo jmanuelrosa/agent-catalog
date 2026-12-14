@@ -58,7 +58,7 @@ When every item has `Ruled on`, set the round to `triaged`.
 Only after the last ruling:
 
 1. **Fixes.** Group the `fix` items by owning seat and dispatch each seat once with its items quoted in full, the files it may touch, and the instruction to leave changes uncommitted. For a trivial fix, make it directly. Write what changed into each item's `Outcome`.
-2. **Defers.** Create a ticket per `defer` in the same work (template: `../lets-work/references/templates/ticket.md`), citing the item id, and put the new ticket id in `Outcome`.
+2. **Defers.** Create a ticket per `defer` in the same work (template: `../lets-work/references/templates/ticket.md`), citing the item id, and put the new ticket id in `Outcome`. Another session may be creating tickets too, so take the next id from the highest `T-<nnn>` in `tickets/` right before creating its directory, and add its row to `tickets/INDEX.md` as one new line.
 3. **Replies.** For an external round, draft a reply per item under `Outcome`: what was changed, or the reason it was not. A reply to an item the record settled names the decision in plain words rather than by its id, which the reviewer may not know. Drafts stay in the file.
 4. **Re-check.** When fixes changed code, dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree, rewrite the evidence under each criterion, untick any that is no longer `met`, and write `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field. A criterion that fails now is reported before anything ships.
 5. Fill `Fixes applied`, set the round to `fixed`, and keep the ticket `in-review`.

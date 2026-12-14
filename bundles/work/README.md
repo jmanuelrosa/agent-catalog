@@ -19,7 +19,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/to-research` | first, to find out what is true before deciding (a spike) | the sources you point at | `sources.md`, `research.md` |
 | `/to-rfc` | the problem needs shaping, or reviewers commented on the RFC | `research.md`, `sources.md` | `rfc.md`, `rfc.log.md`, `rfc-reviews/R<n>/` |
 | `/to-specs` | the direction is known and needs detail | RFC, sources | `specs/INDEX.md`, one spec and one log each |
-| `/to-tickets` | specs are accepted, or you have one bug or small change | specs | `tickets/INDEX.md`, `tickets/T-001-<slug>/ticket.md` |
+| `/to-tickets` | specs are accepted, or you have one bug or small change | specs, the code | `tickets/INDEX.md`, `tickets/T-001-<slug>/ticket.md`, and the waves with a start command per ready ticket |
 | `/to-subtasks` | a ticket is about to be built | the ticket, the code | `subtasks.md` |
 | `/to-build` | the subtask list is approved | `subtasks.md` | `subtasks.md`, evidence in `ticket.md` |
 | `/to-review` | your draft PR is up and CI is green | the PR diff, the ticket | `reviews/R<n>/round.md` |
@@ -100,6 +100,7 @@ In a repo with no CI, `/to-review` proceeds and records it; in a repo where you 
       ticket.md
       ticket.log.md
       subtasks.md
+      sources.md
       reviews/
         R1/round.md
         R2/round.md

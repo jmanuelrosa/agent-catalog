@@ -7,6 +7,9 @@ imported-from: <SRC-nn when brought in by lets-work; omit otherwise>
 priority: <high | medium | low>
 blocked-by: <T ids, or none>
 spec-refs: <S ids, or none>
+touches:
+  - <repo-name>: <the modules, directories or files this ticket is expected to change, from the code scan>
+provides: <the contracts it creates or changes: a type, schema, route, event, exported API or generated client; or none>
 repos:
   - <repo-name>
 branch: <one per repo, filled when work starts>
