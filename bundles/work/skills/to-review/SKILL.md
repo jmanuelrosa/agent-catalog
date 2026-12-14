@@ -42,7 +42,7 @@ It edits no code, stages nothing, and posts no comment.
 3. Order by severity: blockers, importants, nits, pre-existing. A `not-met` criterion is a blocker item.
    A gap between the PR description and the diff, an unsupported template checkbox and a split proposal are items like any other; their recommended ruling says which side to change.
    When preflight found conflicts or base changes in the same files, say so at the top of the round: the diff reviewed is not the diff that will merge.
-4. Leave `Ruling`, `Why`, `Ruled on` and `Outcome` empty; they belong to triage.
+4. Leave `Ruling`, `Ruled by`, `Why`, `Ruled on` and `Outcome` empty; they belong to triage.
 5. An item an earlier round already ruled `reject` is not raised again unless the code changed under it; if it is, cite the earlier item.
 
 ## Finish

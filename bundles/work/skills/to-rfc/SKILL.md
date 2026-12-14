@@ -88,7 +88,7 @@ For reviewer comments (page comments, threads, a refinement meeting, an AI summa
 
 1. **Open a round.** Create `rfc-reviews/R<n>/round.md` (template: `../lets-work/references/templates/round.md`, `kind: external`). Save every comment **verbatim** as an item, including page-level ones and threads whose anchor text an earlier revision deleted. For meeting notes or a summary, list each decision with its quote and confirm the ambiguous ones with the user before saving them.
 2. **Sort each item** in its `Recommended` line: agree and change; reword because it was unclear; source request; pushback that needs the user's decision; acknowledgement only.
-3. **One at a time.** Show each item with its recommendation, take the user's ruling and reason, and write them into the round before showing the next. Pushback is never answered without the user.
+3. **One at a time.** Show each item with its recommendation, take the user's ruling and reason, and write them into the round, with `Ruled by: user`, before showing the next. Pushback is never answered without the user.
 4. **Draft replies** in the item's `Outcome`, in the author's voice: first person, short, humble, saying what changed and in which section. Answer source requests from `sources.md`: quote the ticket, give the code reference, or the meeting timestamp. When the claim was an inference, say so and own it.
 5. **Revise the RFC.** A reversed verdict is rewritten and what it replaced is deleted (never moved to section 6). Answered section 8 items get `Answered (date):` or move to section 3. Log each change in `rfc.log.md` and replace the matching decision-log row. Re-run the checklist and `unslop`.
 6. Set the round to `fixed`.
