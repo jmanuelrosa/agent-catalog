@@ -61,9 +61,9 @@ A subtask named in ARGUMENTS runs alone.
 
 ## Resolve a blocker
 
-1. **Look it up first.** Search what the work already records before anyone is asked: the ticket's criteria and `ticket.log.md`, the specs it cites and their logs, `rfc.md` and `rfc.log.md`, `research.md`, `sources.md`, then the repo's instruction file and its code. Read only what bears on the question.
-2. **Answered.** When a document states the answer, not merely suggests it, log it in `ticket.log.md` with the answer quoted and its id (`S-02`, `rfc.log D-03`, `SRC-04`) in place of the user's words, re-dispatch the seat with it, and continue.
-3. **Not answered.** The documents are silent, contradict each other, or answer only by inference, or the decision is one the user always keeps: a new dependency, a breaking change to a shared API, a subtask growing beyond the files it owns, a change to an accepted spec. Set the subtask `blocked` in the table and fill its `Blocked` field: the question, what the documents say with their ids, the options, and the one you recommend with its reason drawn from the ticket's criteria, the specs and the sources. Every blocker carries a recommendation; one that rests on inference says so.
+1. **Settle from the record first**, as the conventions give it, before anyone is asked.
+2. **Settled.** Log it in `ticket.log.md` with the answer quoted and its id, re-dispatch the seat with it, and continue.
+3. **Not settled**, including every decision the conventions keep for the user and a subtask that needs a file it does not own. Set the subtask `blocked` in the table and fill its `Blocked` field: the question, what the documents say with their ids, the options, and the one you recommend with its reason drawn from the ticket's criteria, the specs and the sources. Every blocker carries a recommendation; one that rests on inference says so.
 4. **Keep going.** Run every subtask that does not depend on a blocked one.
 5. **Ask once.** When nothing runnable is left, put every blocked subtask to the user in one numbered round, each with its recommendation, and send a push notification first when the harness offers one. Log each answer in `ticket.log.md` before running its subtask, then continue the run.
 

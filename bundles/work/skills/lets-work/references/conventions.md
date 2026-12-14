@@ -133,3 +133,19 @@ When `tickets/INDEX.md` is missing, as in a work begun before it existed, the fi
 7. **Local only.** No skill of this bundle commits, pushes, posts a comment, or publishes to Notion, Jira or any board. Shipping is the user's, through their own commands, whenever they decide.
 8. **Resume from disk.** Start every run by reading the documents you need, not by asking the user to recap. End every run by telling the user what was written and which skill comes next.
 9. **Run it, or hand over the exact command.** Before leaving a step to the user (installing dependencies, running a test or a check, starting a service), try it in this session, in the worktree it belongs to. Hand it over only when it cannot run here, and then say why (the error it gave, or the sandbox or policy that blocks it). A step handed over, and the next skill, is a ready-to-paste command block, never prose such as "run the spec in the api worktree": it starts with `cd <absolute path of the worktree>`, lists every command in the order to run them, and works in the user's shell. A next skill that runs in another directory comes with the command that starts the session there, as `to-build`'s hand-off does.
+
+## Settle from the record
+
+A question goes to the user only when the work's own documents cannot answer it.
+A skill that would ask one (a build blocker, a review item) runs this first, and says where it narrows or extends it.
+
+1. **Look it up.** In this order, reading only what bears on the question: the ticket's criteria and `ticket.log.md`, the specs it cites and their logs, `rfc.md` and `rfc.log.md`, the accepted ADRs (a draft in `adr/` decides nothing yet), `research.md`, `sources.md`, the ticket's earlier review rounds, then the repo's instruction file and its code.
+2. **Settled** only when a document states the answer, not merely suggests it. The answer is recorded quoted, with its id (`S-02`, `rfc.log D-03`, `SRC-04`, `R1-F03`), in place of the user's words.
+3. **Not settled** when the documents are silent, contradict each other, or answer only by inference. Whatever they say, these are never settled by the record, because the user always keeps them:
+   - a new dependency;
+   - a breaking change to a shared or published API;
+   - a change to an accepted spec;
+   - work growing beyond what the ticket or subtask owns;
+   - a challenge to the very document that would answer it, since the record cannot judge itself.
+
+   An unsettled question goes to the user with what the documents say and their ids, the options, and a recommendation; one that rests on inference says so.

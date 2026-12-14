@@ -28,6 +28,7 @@ Ticket rounds only; delete for an RFC round.
 - **Finding:** <the claim and its concrete failure scenario; for an external round, the comment verbatim>
 - **Recommended:** <fix | reject | defer | ask, with one line of reasoning>
 - **Ruling:** <empty until triage>
+- **Ruled by:** <user | record (the cited id), when the work's documents settled it>
 - **Why:** <the user's reason, in their words>
 - **Ruled on:** <YYYY-MM-DD>
 - **Outcome:** <what was changed, the new ticket id for a defer, or the drafted reply>
