@@ -74,10 +74,19 @@ When this session's repos are `done` and another repo's subtasks are not, say wh
 When every subtask of the ticket is `done`:
 
 1. Re-hash every lock; a changed one is handled as in [Run the subtasks](#run-the-subtasks) before anything is checked.
-2. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree. It did not write the code, so it reads the criteria cold.
+2. Dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree, plus the absolute path of `<root>/.verify/<repo>.md` for each repo that has one. It did not write the code, so it reads the criteria cold.
 3. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict. Write `scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field for each repo: it names the exact tree the evidence holds for, and survives the commit.
 4. A `not-met` criterion becomes a new subtask for the owning seat, appended to `subtasks.md` as a new row and section and run like the others. An `unverifiable` one whose `run` commands this session can carry out in the worktree (installing dependencies, starting a service the repo's compose file defines) is run here, and the checker dispatched again for that criterion. Otherwise it is reported to the user with what was missing and its `run` commands, as the conventions' rule 9 shapes them.
-5. When every box is ticked, set the ticket to `in-review`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `In review`. Otherwise it stays `in-progress`.
+5. A `not-met` regression check is written under a `## Regressions` heading in `ticket.md` with its evidence and reported to the user. It never becomes a subtask and never holds the ticket back: the break may predate this ticket, and fixing it would widen the ticket without the user's agreement.
+6. When every box is ticked, set the ticket to `in-review`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `In review`, then [record the regression checks](#record-the-regression-checks). Otherwise it stays `in-progress`.
+
+## Record the regression checks
+
+A criterion that passed today is a check the next ticket in the same repo should not break.
+For each `met` criterion whose method runs unattended (a command, a test run by name, a scripted browser step), append it to `<root>/.verify/<repo>.md`, where `<repo>` is the repo the method ran in, creating the file and `.verify/` when missing.
+Skip a criterion verified by reading code, which does not rerun reliably, and one whose method the file already holds.
+Each entry is a heading `## <work-id>/<ticket-id>: <criterion>`, then `method:` with the method as the checker ran it and `added:` with today's date.
+The file belongs to the user: a check whose behaviour changed on purpose is edited or deleted there, never by this skill.
 
 ## Rules
 

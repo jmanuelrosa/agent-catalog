@@ -49,6 +49,8 @@ A product repo's hooks and settings apply only to a session started in it, so a 
 ```text
 <root>/
   .archive/                    closed works, moved here by to-archive
+  .verify/
+    <repo>.md                  regression checks per repo, added by to-build, owned by the user
   <work-id>/
     work.md                    title, status, created date, what was imported
     compact.md                 in-flight state of a work-level session, from to-compact
