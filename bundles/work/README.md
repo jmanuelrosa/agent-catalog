@@ -109,6 +109,7 @@ The root is `.work/` in your home repo, a git repository or a plain folder, or t
 It is the nearest `.work/` above the repository a session runs in, so the home repo's worktrees and any product repo kept inside the home repo find it on their own.
 Product repos named in a ticket's `repos` field resolve to checkouts through the pointers in the home repo's `AGENTS.md` or `CLAUDE.md`.
 Closed work moves to `.work/.archive/`; nothing is ever deleted.
+`.work/.verify/<repo>.md` collects, per product repo, the acceptance criteria that passed with a rerunnable method, and `/to-build` reruns them as regression checks on the next ticket in that repo. A failing one is reported, never turned into a subtask. Edit or delete a check when the behaviour it guards changes on purpose.
 
 Code is built elsewhere: each ticket gets a worktree per repo at `<product-repo>/.worktrees/<work-id>-<ticket-id>/`.
 Run from the home repo, `/to-build` creates it and builds there, reading the product repo's own instructions (its hooks do not run).

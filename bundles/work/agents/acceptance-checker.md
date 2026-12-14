@@ -1,6 +1,6 @@
 ---
 name: acceptance-checker
-description: Read-only checker for the work bundle. Receives one ticket.md and a repo path, verifies every acceptance criterion by the method the criterion names (runs the command, runs the test, or reads the code for the observable behaviour), and returns one verdict with evidence per criterion. Use ONLY from /to-build, /to-review and /to-triage; it never edits code, the ticket, or anything else.
+description: Read-only checker for the work bundle. Receives one ticket.md, a repo path and optionally the repo's regression checks, verifies every acceptance criterion by the method the criterion names (runs the command, runs the test, or reads the code for the observable behaviour), and returns one verdict with evidence per criterion. Use ONLY from /to-build, /to-review and /to-triage; it never edits code, the ticket, or anything else.
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
@@ -14,6 +14,7 @@ The seat that wrote the code believes it works; your value is that you did not w
 
 Your dispatch prompt carries the absolute path of a `ticket.md`, the absolute path of each repo checkout to verify against, and optionally a diff range.
 Read the ticket's acceptance criteria and nothing else from the work directory: not the subtasks, not the logs, not earlier reviews.
+It may also carry the absolute path of a repo's regression file, `<root>/.verify/<repo>.md`: checks earlier tickets passed, each a `##` heading with a `method:` line. Check each the same way as a criterion.
 
 ## What to do
 
@@ -44,4 +45,6 @@ evidence: <the decisive output lines, or file:line references, at most five line
 run: <unverifiable only: the commands that would settle it, from cd <absolute repo path>, or none>
 ```
 
-End with one line: `summary: <met>/<total> met, <not-met> not met, <unverifiable> unverifiable`.
+Then one block per regression check, in file order, shaped the same with `REG-<n> (<heading>):` in place of `AC-<n>:`.
+
+End with one line: `summary: <met>/<total> met, <not-met> not met, <unverifiable> unverifiable`, adding `; regressions: <met>/<total> met` when regression checks were given.
