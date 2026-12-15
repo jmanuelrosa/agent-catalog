@@ -1,7 +1,7 @@
 # work
 
 A file-backed workflow from RFC to merged pull request.
-Twelve small skills, each doing one step, each reading and writing a local work directory so that any session resumes from disk instead of from chat history.
+Thirteen small skills, each doing one step, each reading and writing a local work directory so that any session resumes from disk instead of from chat history.
 
 ## Why
 
@@ -24,7 +24,8 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/to-build` | the subtask list is approved | `subtasks.md` | `subtasks.md`, evidence in `ticket.md` |
 | `/to-review` | your draft PR is up and CI is green | the PR diff, the ticket | `reviews/R<n>/round.md` |
 | `/to-triage` | a round is open, or reviewers commented on your PR | the round, the PR comments, the work's specs, RFC and earlier rounds | the round, new tickets for deferred items |
-| `/to-archive` | the work is finished | the work directory, the PR states | merged tickets set to `done`, then the archive |
+| `/close-ticket` | a ticket's PR has merged | the ticket, its subtasks and rounds, the PR state | the ticket set to `done`, or nothing and what is still open |
+| `/archive-work` | the work is finished | the work directory, the PR states | merged tickets that pass the `/close-ticket` checks set to `done`, then the archive |
 
 Every skill takes a work id, or the path of a document that carries one.
 None of them commits, pushes, posts or publishes; shipping stays yours.
@@ -53,7 +54,9 @@ flowchart TD
     ship2 --> more{New review or comments?}
     more -- "yes, next round" --> triage
     more -- "your own re-review" --> ci
-    more -- "no, merged" --> archive["/to-archive"]
+    more -- "no, merged" --> close["/close-ticket"]
+    close -. something still open .-> TICKET
+    close -- "last ticket done" --> archive["/archive-work"]
 ```
 
 ## Starting points
@@ -153,7 +156,8 @@ One ticket, from plan to merge:
 /to-triage consent-v2 T-001        confirm what the docs settle, rule on the rest, fixes applied at the end
 /ship                              your own command: push the fixes
 /to-triage consent-v2 T-001 comments   a teammate reviewed: round R2
-/to-archive consent-v2
+/close-ticket consent-v2 T-001     once merged: done, or what is still open and the next step
+/archive-work consent-v2
 ```
 
 ## Setup

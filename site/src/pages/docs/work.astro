@@ -74,9 +74,15 @@ const stages = [
     gate: true,
   },
   {
-    skill: 'to-archive',
+    skill: 'close-ticket',
+    title: 'closes the ticket, or says why not',
+    does: 'Subtasks done, every criterion ticked with evidence, at least one review with every item settled, pull requests merged. If anything is open the ticket stays as it is, and you get the reason and the next step.',
+    writes: ['ticket.md', 'tickets/INDEX.md'],
+  },
+  {
+    skill: 'archive-work',
     title: 'closes the work',
-    does: 'Tickets whose pull requests merged are set to done, then the whole directory moves to the archive. Nothing is deleted, so the reasons stay searchable.',
+    does: 'Merged tickets that pass the same checks are set to done, then the whole directory moves to the archive. Nothing is deleted, so the reasons stay searchable.',
     writes: ['.work/.archive/…'],
   },
 ];
@@ -84,7 +90,7 @@ const stages = [
 
 <Docs
   title="Work"
-  description="A file-backed workflow from RFC to merged pull request: twelve small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
+  description="A file-backed workflow from RFC to merged pull request: thirteen small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
   intro="Long work outlives a session. Every time a conversation is compacted or restarted, the reasons behind a decision go first. The work bundle keeps each step in local files instead: what was read, what you answered and why, what was built, what a review found and how you ruled on it."
 >
   <h2>The idea</h2>
@@ -187,7 +193,8 @@ const stages = [
       { kind: 'comment', text: '# a teammate reviews the PR' },
       { kind: 'agent', text: '/to-triage consent-v2 T-001 comments' },
       { kind: 'comment', text: '# merged' },
-      { kind: 'agent', text: '/to-archive consent-v2' },
+      { kind: 'agent', text: '/close-ticket consent-v2 T-001' },
+      { kind: 'agent', text: '/archive-work consent-v2' },
     ]}
   />
 
