@@ -1407,7 +1407,7 @@
           let xLabel = isCurrent ? `${monthShort} (MTD)` : `${monthShort} '${parts[0].slice(2)}`;
           if (!isCurrent && mData.is_partial === true) {
             const reason = mData.partial_reason || `${mData.coverage_days || 0}d`;
-            xLabel += ` (${escapeHtml(reason)})`;
+            xLabel += ` (${reason})`;
           }
           return {
             key: m,
@@ -1460,13 +1460,13 @@
         barsSvg += `
           <g style="cursor: pointer;">
             <!-- Top Value -->
-            <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle" fill="${isCurrent ? '#fbbf24' : '#f8fafc'}" font-size="11" font-weight="700" font-family="system-ui, sans-serif">${it.topLabel}</text>
+            <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle" fill="${isCurrent ? '#fbbf24' : '#f8fafc'}" font-size="11" font-weight="700" font-family="system-ui, sans-serif">${escapeHtml(it.topLabel)}</text>
             <!-- Bar -->
             <rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="5" ry="5" fill="${barFill}" stroke="${strokeColor}" stroke-width="${isCurrent ? 2 : 0}">
               <title>${escapeHtml(it.tooltip)}</title>
             </rect>
             <!-- X Axis Label -->
-            <text x="${x + barWidth / 2}" y="${height - 8}" text-anchor="middle" fill="${isCurrent ? '#fbbf24' : '#94a3b8'}" font-size="11" font-weight="${isCurrent ? '700' : '500'}" font-family="system-ui, sans-serif">${it.xLabel}</text>
+            <text x="${x + barWidth / 2}" y="${height - 8}" text-anchor="middle" fill="${isCurrent ? '#fbbf24' : '#94a3b8'}" font-size="11" font-weight="${isCurrent ? '700' : '500'}" font-family="system-ui, sans-serif">${escapeHtml(it.xLabel)}</text>
           </g>
         `;
       });
