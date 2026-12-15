@@ -1717,7 +1717,7 @@ def _mask_else_branches(processed, jinja_blocks):
         return f"UNION ALL /* _DBT_BLOCK_{idx}_ */ {intervening}SELECT"
 
     processed = re.sub(
-        r"(\{%\s*else\s*%\})(\s*(?:\{%.*?%\}\s*)*)SELECT\b",
+        r"(\{%\s*else\s*%\})(\s*(?:\{%(?:[^%\n]|%(?!\}))*%\}\s*)*)SELECT\b",
         mask_else_select,
         processed,
         flags=re.IGNORECASE,
