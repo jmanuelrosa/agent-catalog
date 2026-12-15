@@ -1,0 +1,10 @@
+diff --git a/skills/agent-platform-tuning/references/requirements.txt b/skills/agent-platform-tuning/references/requirements.txt
+index 1049a59..3f33ec4 100644
+--- a/skills/agent-platform-tuning/references/requirements.txt
++++ b/skills/agent-platform-tuning/references/requirements.txt
+@@ -1,4 +1,4 @@
+ google-cloud-aiplatform==1.138.0
+-datasets==2.18.0
++datasets==5.0.1
+ google-cloud-storage==3.13.0
+ google-genai==1.75.0

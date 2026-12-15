@@ -1,5 +1,5 @@
 diff --git a/skills/dbt-sf-to-bq-translator/scripts/dbt_translator.py b/skills/dbt-sf-to-bq-translator/scripts/dbt_translator.py
-index 26635df..afd7fd2 100644
+index 26635df..bcab93f 100644
 --- a/skills/dbt-sf-to-bq-translator/scripts/dbt_translator.py
 +++ b/skills/dbt-sf-to-bq-translator/scripts/dbt_translator.py
 @@ -14,6 +14,14 @@ import zipfile
@@ -49,6 +49,15 @@ index 26635df..afd7fd2 100644
  
      if is_zip and extract_dir:
          shutil.rmtree(extract_dir, ignore_errors=True)
+@@ -1708,7 +1717,7 @@ def _mask_else_branches(processed, jinja_blocks):
+         return f"UNION ALL /* _DBT_BLOCK_{idx}_ */ {intervening}SELECT"
+ 
+     processed = re.sub(
+-        r"(\{%\s*else\s*%\})(\s*(?:\{%.*?%\}\s*)*)SELECT\b",
++        r"(\{%\s*else\s*%\})(\s*(?:\{%(?:[^%\n]|%(?!\}))*%\}\s*)*)SELECT\b",
+         mask_else_select,
+         processed,
+         flags=re.IGNORECASE,
 @@ -1844,7 +1853,7 @@ def run_bulk_translation(
  
                  os.makedirs(os.path.dirname(dest_temp_path), exist_ok=True)
