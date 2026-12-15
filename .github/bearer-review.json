@@ -8,7 +8,7 @@
       ]
     },
     "skills/agent-platform-alert-configuration/scripts/gather_agent_info.py": {
-      "sha256": "fb8bb7e6d504cea22bd4e0d991dc6475a99fceb4c9252e3531d867c74f3ade1a",
+      "sha256": "1c62e73ead93d6d2947d9235cf3752b08c5f9919a5df7d68f29aed6f66b68559",
       "fingerprints": [
         "7bb23d3ed724c36b89ad0e21812b086e_0",
         "7bb23d3ed724c36b89ad0e21812b086e_1",
@@ -226,7 +226,7 @@
       ]
     },
     "skills/bigquery-migration-sql-translator/assets/python_embedded_sql_migrator_template.py": {
-      "sha256": "fbdce9c5b22badc04f3476bc855e5da32e7366be9cc0fe4c07e10654bed32ba1",
+      "sha256": "891b5c531b8758ff27440b6936c577c686d8738f09bef271f7294cea31a2f54f",
       "fingerprints": [
         "86a1da8d61432d3df6a34ee1a8535544_0",
         "86a1da8d61432d3df6a34ee1a8535544_1",
@@ -572,7 +572,7 @@
       ]
     },
     "skills/google-cloud-filestore-nfs-browser/scripts/bridge_server/main.py": {
-      "sha256": "6091052098f6541437d0b399202b920dace99f0c6b518b8f10c85653d0b70a75",
+      "sha256": "25d722ebc93c8df25c86d78463ca93ddcb26f704920782b2805847d1a1b5b464",
       "fingerprints": [
         "0f196906dfe04a86790aeb7de66b0236_0",
         "0f196906dfe04a86790aeb7de66b0236_1",
@@ -580,7 +580,7 @@
       ]
     },
     "skills/dbt-sf-to-bq-translator/scripts/dbt_translator.py": {
-      "sha256": "adde94becd3057cf25e93a8e7f597044bad3fa1593bc5fc680300ddae930de61",
+      "sha256": "37aad06f1b29cb7a384b532e0bbed804b2f9c2b0958c9b3d1f90a75651edb2ae",
       "fingerprints": [
         "517d2e1cf035a7c3167b22269702f948_0",
         "517d2e1cf035a7c3167b22269702f948_1",
