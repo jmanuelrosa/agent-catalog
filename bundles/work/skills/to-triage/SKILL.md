@@ -43,7 +43,9 @@ For each settled item, write `Ruling`, `Why` (the quoted passage and its id) and
 For each item still without `Ruled on`, in the file's order:
 
 1. Show the item: id, severity, location, the finding or the comment, and the recommended ruling with its reason.
-2. Ask for the ruling:
+2. Ask for the ruling, one item per question so the item shown is the item asked.
+   The question itself carries the recommendation, since text printed before it can be collapsed out of view: the recommended ruling is the first option, its label ends in `(Recommended)`, and its description gives the reason in one line.
+   Every option's description says what that ruling means for this item (the fix it would make, the ticket it would open), not the generic definition below.
    - `fix`: change the code. Note what the fix should be if it is not obvious.
    - `reject`: leave the code. The reason is the record.
    - `defer`: real, but not in this PR. It becomes a new ticket.
