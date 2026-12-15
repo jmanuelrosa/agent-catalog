@@ -1,0 +1,46 @@
+diff --git a/skills/cloud-trace-querying/scripts/get_trace_project/tests/integration_test.py b/skills/cloud-trace-querying/scripts/get_trace_project/tests/integration_test.py
+index 22b218c..060f3fa 100644
+--- a/skills/cloud-trace-querying/scripts/get_trace_project/tests/integration_test.py
++++ b/skills/cloud-trace-querying/scripts/get_trace_project/tests/integration_test.py
+@@ -48,7 +48,7 @@ class TestGetTraceProjectIntegration(unittest.TestCase):
+       f.write("else\n")
+       f.write("  exit 1\n")
+       f.write("fi\n")
+-    os.chmod(gcloud_mock_path, 0o755)
++    os.chmod(gcloud_mock_path, 0o700)
+ 
+     # Prepend temp dir to PATH so our mock gcloud is found first
+     self.env["PATH"] = f"{self.temp_dir}:{self.env.get('PATH', '')}"
+@@ -69,7 +69,7 @@ class TestGetTraceProjectIntegration(unittest.TestCase):
+     with open(gcloud_mock_path, "w") as f:
+       f.write("#!/bin/sh\n")
+       f.write('echo "(unset)"\n')
+-    os.chmod(gcloud_mock_path, 0o755)
++    os.chmod(gcloud_mock_path, 0o700)
+ 
+     self.env["PATH"] = f"{self.temp_dir}:{self.env.get('PATH', '')}"
+     self.env["GOOGLE_APPLICATION_CREDENTIALS"] = "/nonexistent/creds.json"
+diff --git a/skills/cloud-trace-querying/scripts/requirements.txt b/skills/cloud-trace-querying/scripts/requirements.txt
+index da4ecb7..2107e1e 100644
+--- a/skills/cloud-trace-querying/scripts/requirements.txt
++++ b/skills/cloud-trace-querying/scripts/requirements.txt
+@@ -1,5 +1,5 @@
+ google-cloud-trace==1.20.0
+ google-cloud-logging==3.16.0
+ google-auth==2.55.1
+-urllib3==2.2.1
++urllib3==2.8.0
+ 
+diff --git a/skills/cloud-trace-querying/scripts/run_python_with_deps/src/lock_manager.py b/skills/cloud-trace-querying/scripts/run_python_with_deps/src/lock_manager.py
+index 38ea2ae..a30455f 100644
+--- a/skills/cloud-trace-querying/scripts/run_python_with_deps/src/lock_manager.py
++++ b/skills/cloud-trace-querying/scripts/run_python_with_deps/src/lock_manager.py
+@@ -38,7 +38,7 @@ def acquire_setup_lock(venv_base: pathlib.Path, req_hash: str) -> int:
+   lock_dir = venv_base / "locks"
+   lock_dir.mkdir(parents=True, exist_ok=True)
+   setup_lock_file = lock_dir / f"{req_hash}.setup.lock"
+-  fd = os.open(setup_lock_file, os.O_CREAT | os.O_WRONLY, 0o666)
++  fd = os.open(setup_lock_file, os.O_CREAT | os.O_WRONLY, 0o600)
+   fcntl.flock(fd, fcntl.LOCK_EX)
+   return fd
+ 
