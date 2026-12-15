@@ -20,7 +20,7 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
    - **Work:** id, title, status, path.
    - **RFC:** status, count of open questions.
    - **Specs:** one line each: id, title, status.
-   - **Tickets:** one line each: id, title, status, wave, blocked-by, branch, PR, the `Started` and `In review` times from `tickets/INDEX.md`, and the latest review round with its status. Show the status as `in-review (merged)` for a ticket that has landed through its PRs but is not `done` yet: that is the expected state until the work is archived. Add `evidence stale` when `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, no longer matches the ticket's `checked` field: the code changed after its criteria were checked.
+   - **Tickets:** one line each: id, title, status, wave, blocked-by, branch, PR, the `Started` and `In review` times from `tickets/INDEX.md`, and the latest review round with its status. Show the status as `in-review (merged)` for a ticket that has landed through its PRs but is not `done` yet: it waits for `/close-ticket`. Add `evidence stale` when `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, no longer matches the ticket's `checked` field: the code changed after its criteria were checked.
    - **Open threads:** every document whose status is not final, with its `Next` line.
    - **Suggested next step:** the single most useful skill to run now, and on what. When two or more tickets are ready, as the conventions define it, list every one of them instead, with how many tickets are already in flight and the start commands the conventions give.
 

@@ -42,13 +42,13 @@ A product repo's hooks and settings apply only to a session started in it, so a 
   - **Claude Code**: `--add-dir <home repo>`, which loads the home repo's skills and lets the sandbox write the root and anything else under the home repo.
   - **Pi**: `--skill <home repo>/.agents/skills` for the skills, and `new-worktree.sh --grant <root>`, which writes the worktree's own Pi sandbox and permission config so the root is writable. Pi asks once to trust the new worktree, and applies that config only when the user says yes.
   - **Another harness**: it needs the home repo's skills and the root writable; name what is missing rather than working around it.
-- **Removed** once its branch has landed. `new-worktree.sh` records each repo in `${XDG_STATE_HOME:-~/.local/state}/worktrees/repos` for a cleanup hook to read, and without one `to-archive` lists what is left. No skill removes a worktree itself.
+- **Removed** once its branch has landed. `new-worktree.sh` records each repo in `${XDG_STATE_HOME:-~/.local/state}/worktrees/repos` for a cleanup hook to read, and without one `archive-work` lists what is left. No skill removes a worktree itself.
 
 ## Layout
 
 ```text
 <root>/
-  .archive/                    closed works, moved here by to-archive
+  .archive/                    closed works, moved here by archive-work
   .verify/
     <repo>.md                  regression checks per repo, added by to-build, owned by the user
   <work-id>/
@@ -109,7 +109,7 @@ The templates in `templates/` (beside this file) are the exact shapes; copy them
 Status values:
 
 - Work, research, RFC, spec: `draft`, `in-review`, `accepted`, `superseded`.
-- Ticket: `todo`, `in-progress`, `in-review`, `done`, `blocked`. A ticket becomes `done` only when `to-archive` closes the work; until then a ticket whose PRs are merged stays `in-review` and counts as landed (see [Parallel tickets](#parallel-tickets)).
+- Ticket: `todo`, `in-progress`, `in-review`, `done`, `blocked`. A ticket becomes `done` only when it passes every check of `close-ticket`, which `archive-work` also runs on what is left when it closes the work; until then a ticket whose PRs are merged stays `in-review` and counts as landed (see [Parallel tickets](#parallel-tickets)).
 - RFC, spec and ticket also take `imported`: brought in by `lets-work` and not yet challenged by its owning skill.
 - Subtask: `todo`, `in-progress`, `done`, `blocked`.
 
@@ -157,7 +157,7 @@ A skill that would ask one (a build blocker, a review item) runs this first, and
 Every ticket builds in its own worktree and branch, so tickets that do not wait on each other can be built at the same time, one session each.
 
 - **Wave.** A ticket with no `blocked-by` is wave 1; any other is one more than the highest wave among its blockers. Waves are derived from `blocked-by` whenever they are shown, never stored.
-- **Landed.** A ticket is landed when it is `done`, or when every PR in its `pr` field is merged, read with `gh pr view` or `glab mr view`.
+- **Landed.** A ticket is landed when it is `done`, or when every repo of the ticket has a PR in its `pr` field and all of them are merged, read with `gh pr view` or `glab mr view`. For a repo recorded as `pr: none`, its branch must be in the remote's default branch instead; when a squash or a deleted branch hides that, ask the user.
 - **Ready.** A ticket is ready when it is `todo` and every ticket in its `blocked-by` has landed.
 - **In flight.** A ticket is in flight from `in-progress` until it has landed. Suggest at most three in flight at once: every session comes back to the user for its subtask approval, its blockers and its review rounds, and that attention runs out long before the machines do.
 - **Starting one.** Each ready ticket gets its own session in the home repo, started from the user's terminal and never through the `!` prefix, which must not start a nested session. The session plans the ticket; once the user approves its subtasks, they continue there with `/to-build`.

@@ -73,4 +73,4 @@ Only after the last ruling:
 
 ## Finish
 
-Print the counts per ruling, split into settled by the record and ruled by the user, the files changed, the new ticket ids, and what comes next: ship the fixes, wait for the checks, then `/to-review <work-id> T-<nnn>` for the next round or merge.
+Print the counts per ruling, split into settled by the record and ruled by the user, the files changed, the new ticket ids, and what comes next: ship the fixes, wait for the checks, then `/to-review <work-id> T-<nnn>` for the next round, or merge and run `/close-ticket <work-id> T-<nnn>`.
