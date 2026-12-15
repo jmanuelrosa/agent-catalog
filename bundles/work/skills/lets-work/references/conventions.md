@@ -109,7 +109,7 @@ The templates in `templates/` (beside this file) are the exact shapes; copy them
 Status values:
 
 - Work, research, RFC, spec: `draft`, `in-review`, `accepted`, `superseded`.
-- Ticket: `todo`, `in-progress`, `in-review`, `done`, `blocked`.
+- Ticket: `todo`, `in-progress`, `in-review`, `done`, `blocked`. A ticket becomes `done` only when `to-archive` closes the work; until then a ticket whose PRs are merged stays `in-review` and counts as landed (see [Parallel tickets](#parallel-tickets)).
 - RFC, spec and ticket also take `imported`: brought in by `lets-work` and not yet challenged by its owning skill.
 - Subtask: `todo`, `in-progress`, `done`, `blocked`.
 

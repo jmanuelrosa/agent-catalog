@@ -24,7 +24,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/to-build` | the subtask list is approved | `subtasks.md` | `subtasks.md`, evidence in `ticket.md` |
 | `/to-review` | your draft PR is up and CI is green | the PR diff, the ticket | `reviews/R<n>/round.md` |
 | `/to-triage` | a round is open, or reviewers commented on your PR | the round, the PR comments, the work's specs, RFC and earlier rounds | the round, new tickets for deferred items |
-| `/to-archive` | the work is finished | the work directory | the archive |
+| `/to-archive` | the work is finished | the work directory, the PR states | merged tickets set to `done`, then the archive |
 
 Every skill takes a work id, or the path of a document that carries one.
 None of them commits, pushes, posts or publishes; shipping stays yours.
