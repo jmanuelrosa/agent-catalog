@@ -8,4 +8,4 @@ status: draft
 
 | Id | Title | Status | One line |
 |---|---|---|---|
-| S-01 | <title> | draft | <what it covers> |
+| [S-01](S-01-<slug>.md) | <title> | draft | <what it covers> |

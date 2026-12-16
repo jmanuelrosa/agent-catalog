@@ -32,7 +32,7 @@ An `approved` subtask list is not rewritten; changes to it are proposed and logg
 
    Decide it per subtask from what it owns and runs, never as a blanket `no`. Test-first subtasks of one repo that add cases to different files and run isolated suites are the usual `yes`.
 8. **Tie every subtask to the ticket.** Each subtask names the acceptance criteria it covers, and every criterion is covered by at least one subtask. A subtask that covers none is either missing a criterion or out of scope; say which.
-9. **Write `subtasks.md`** from `../lets-work/references/templates/subtasks.md` with `status: draft`, subtasks numbered `T-<nnn>.1` onward in execution order, each with a `Done when` the seat can run. Each subtask gets one row in the table at the top (a title of about six words, its repo, seat and dependencies, `todo`, empty times) and one section below it with the full title.
+9. **Write `subtasks.md`** from `../lets-work/references/templates/subtasks.md` with `status: draft`, subtasks numbered `T-<nnn>.1` onward in execution order, each with a `Done when` the seat can run. Each subtask gets one row in the table at the top (its id linked to its section as the conventions give it, a title of about six words, its repo, seat and dependencies, `⚪ todo`, empty times) and one section below it with the full title.
 10. **Stop.** Show the list, the criteria coverage and the order, with the subtasks that will run together grouped into batches. On approval set `status: approved` with the date. Write no code and dispatch no seat.
 
 ## Rules

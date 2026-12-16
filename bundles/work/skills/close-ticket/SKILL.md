@@ -37,6 +37,7 @@ Only when every check passes:
 
 1. Set the ticket to `done` in its frontmatter and its row of `tickets/INDEX.md`.
 2. Replace its `Next` section with `Closed on <YYYY-MM-DD>.`
+3. Work out again which `todo` tickets of the work are ready, and correct the `Status` cell of each row of `tickets/INDEX.md` that changed, one line at a time. Their `ticket.md` files are not touched.
 
 Running the skill is the user's request to close, so it asks for no second confirmation.
 
@@ -55,4 +56,8 @@ The first step is the one for the earliest failed check in the table, since the 
 
 ## Finish
 
-For a closed ticket, print the checks in one line each, then what comes next: the tickets that are ready, as the conventions define it, with their start commands, or `/archive-work <work-id>` when every ticket of the work is `done`.
+For a closed ticket, print the checks in one line each, then what comes next:
+
+- **Unblocked now:** each ticket that turned `🟣 ready` with this close, or that none did.
+- **Ready to run in parallel:** every ready ticket, those included, highest priority first, each with its start command from the conventions. Name any two whose `touches` overlap, say how many tickets are already in flight, and suggest how many to start within the conventions' limit.
+- `/archive-work <work-id>` instead, when every ticket of the work is `done`.

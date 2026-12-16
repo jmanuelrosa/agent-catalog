@@ -34,7 +34,7 @@ When `specs/INDEX.md` does not exist or the user wants to reshape it:
 
 1. Propose the list: one line per spec with a title and what it covers. Split by capability or decision area, so that each spec can be read, challenged and changed alone. A spec that needs "and" in its title is two specs.
 2. Let the user add, merge, split, reorder and rename. Log the reshaping in `rfc.log.md` when an RFC exists.
-3. Write `specs/INDEX.md` (template: `../lets-work/references/templates/specs-index.md`) with every spec as `draft`. Write no spec file yet.
+3. Write `specs/INDEX.md` (template: `../lets-work/references/templates/specs-index.md`) with every spec as `draft` and its id linked to the file it will have. Write no spec file yet.
 
 ## One spec at a time
 
