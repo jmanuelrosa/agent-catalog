@@ -10,7 +10,7 @@ Approved by the user on <YYYY-MM-DD>, or not yet.
 
 | Subtask | Title | Repo | Seat | Depends on | Status | Started | Done |
 |---|---|---|---|---|---|---|---|
-| T-<nnn>.1 | <about six words> | <repo-name> | <seat: the staff-engineer agent's name without -staff-engineer> | <subtask ids, or none> | todo | | |
+| [T-<nnn>.1](#<anchor of its section below>) | <about six words> | <repo-name> | <seat: the staff-engineer agent's name without -staff-engineer> | <subtask ids, or none> | ⚪ todo | | |
 
 ## T-<nnn>.1: <Title>
 
