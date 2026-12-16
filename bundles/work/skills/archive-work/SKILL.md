@@ -14,10 +14,10 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 ## Archive
 
 1. Resolve the work directory. A work id is required; never archive "the only open one" by inference.
-2. Show what is still open: tickets neither `done` nor landed (as the conventions define it), specs not `accepted` or `superseded`, review rounds not `fixed`, open questions. For each landed ticket that is not `done`, run [the checks of `close-ticket`](../close-ticket/SKILL.md) and show the ones that fail, with what is open. Open items do not block the archive, but the user sees them first.
+2. Show what is still open: tickets neither `done` nor landed (as the conventions define it), specs not `accepted` or `superseded`, review rounds not `fixed`, open questions, and, when the work's `tracker` is Jira, keys still `pending`. For each landed ticket that is not `done`, run [the checks of `close-ticket`](../close-ticket/SKILL.md) and show the ones that fail, with what is open. Open items do not block the archive, but the user sees them first.
 3. List the work's worktrees still present: for each repo of the work, the entries of `git -C <checkout> worktree list` under `.worktrees/<work-id>-`, with their branch. A cleanup hook removes them once their branch lands; otherwise give the user `git worktree remove <path>` for each. Never remove one from this session.
 4. Ask for confirmation, naming the source and destination paths.
-5. Close every ticket that passed all of those checks, as `close-ticket` does. Any other ticket keeps its status.
+5. Close every ticket that passed all of those checks, as `close-ticket` does, in Jira too when the work has a tracker. Any other ticket keeps its status, and its Jira issue is left as it is: list those issues for the user.
 6. Set `status: accepted` in `work.md` (or `superseded` if the user says the work was abandoned), add a `closed` date and one line on the outcome in the user's words.
 7. Move `<root>/<work-id>/` to `<root>/.archive/<work-id>/`. If the destination exists, stop and ask; never merge or overwrite.
 

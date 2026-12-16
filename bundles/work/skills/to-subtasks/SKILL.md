@@ -33,14 +33,16 @@ An `approved` subtask list is not rewritten; changes to it are proposed and logg
    Decide it per subtask from what it owns and runs, never as a blanket `no`. Test-first subtasks of one repo that add cases to different files and run isolated suites are the usual `yes`.
 8. **Tie every subtask to the ticket.** Each subtask names the acceptance criteria it covers, and every criterion is covered by at least one subtask. A subtask that covers none is either missing a criterion or out of scope; say which.
 9. **Write `subtasks.md`** from `../lets-work/references/templates/subtasks.md` with `status: draft`, subtasks numbered `T-<nnn>.1` onward in execution order, each with a `Done when` the seat can run. Each subtask gets one row in the table at the top (its id linked to its section as the conventions give it, a title of about six words, its repo, seat and dependencies, `⚪ todo`, empty times) and one section below it with the full title.
-10. **Stop.** Show the list, the criteria coverage and the order, with the subtasks that will run together grouped into batches. On approval set `status: approved` with the date. Write no code and dispatch no seat.
+10. **Stop.** Show the list, the criteria coverage and the order, with the subtasks that will run together grouped into batches. When the work's `tracker` is Jira with `subtasks: yes`, say how many sub-tasks approving will create, and under which issue. On approval set `status: approved` with the date. Write no code and dispatch no seat.
+11. **Mirror to Jira**, only when step 10 announced it, as [`tracker.md`](../lets-work/references/tracker.md) gives it: set every `Key` to `pending`, then create one sub-task per row in order, writing each key as it returns. A ticket with no Jira key of its own has nothing to hang them on: when it is `pending`, create it first; when it is empty, leave every `Key` empty and point to `/to-tickets <work-id> T-<nnn>`.
 
 ## Rules
 
 - If the ticket is too vague to split (a criterion with no method, a behaviour the spec leaves open), stop and send the user back to `/to-tickets` or `/to-specs`; do not plan around a gap.
 - A design choice the ticket does not settle is a question for the user, logged in `ticket.log.md`, not a decision hidden in a subtask.
+- A change to an approved list reaches its sub-tasks too: a new row is created, a dropped one is asked about.
 - If the split shows the ticket is really two tickets, say so before writing subtasks.
 
 ## Finish
 
-State the number of subtasks, the seats involved and the repos touched, and point to `/to-build <work-id> T-<nnn>`.
+State the number of subtasks, the seats involved, the repos touched and any Jira sub-tasks created or still `pending`, and point to `/to-build <work-id> T-<nnn>`.

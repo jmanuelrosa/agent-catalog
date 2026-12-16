@@ -8,7 +8,7 @@ disable-model-invocation: true
 # To tickets
 
 Tickets are local files.
-Whether they ever reach a board is the user's own, separate step.
+In a work whose `tracker` is Jira, each one is also created there once the user has approved it; otherwise whether they reach a board is the user's own, separate step.
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
 
@@ -16,6 +16,7 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 Read `work.md`, `specs/INDEX.md` and the accepted specs in scope, and `tickets/INDEX.md`, or the frontmatter of the existing tickets when it is missing.
 A work with no specs is normal: interview the user for the tickets they describe instead, logging answers to `ticket.log.md`.
+With a tracker, [catch up](../lets-work/references/tracker.md) what is `pending`, and offer to mirror any ticket not yet `done` whose `external-key` is empty, as [Mirror to Jira](#mirror-to-jira) gives it.
 
 ## Imported tickets
 
@@ -24,7 +25,7 @@ A ticket with `status: imported` was brought in by `/lets-work` from Jira or an 
 1. Read its verbatim original in `sources.md` beside the mapped `ticket.md`, and check the mapping lost nothing.
 2. Apply the verification bar below to every criterion, and check the ticket against the specs and the RFC above it when they exist: gaps, contradictions, terms not in `glossary.md`. Fill `touches` and `provides` from a code scan, as for a new list.
 3. Put what you find to the user in rounds, each with a recommended answer, and log every answer in `ticket.log.md` before the next round.
-4. Apply the changes the user accepts, and set the status to `todo` in the ticket, and its row in `tickets/INDEX.md` to `🟣 ready` or `🔴 blocked` as the conventions give it. The external ticket is not touched; telling the tracker is the user's step.
+4. Apply the changes the user accepts, and set the status to `todo` in the ticket, and its row in `tickets/INDEX.md` to `🟣 ready` or `🔴 blocked` as the conventions give it. Without a tracker the external ticket is not touched; with one, offer the accepted changes as an edit, as `tracker.md` gives it.
 
 ## The list first
 
@@ -37,7 +38,7 @@ A ticket with `status: imported` was brought in by `/lets-work` from Jira or an 
 3. **Show the shape** beside the list: the waves as the conventions define them, the critical path (the longest `blocked-by` chain), the widest wave, and any overlap left.
 4. Check coverage both ways and show it: every behaviour statement of the specs in scope lands in a ticket, and every ticket traces to a spec or to an explicit user request.
    Every `product-gap` entry of `rfc.log.md` lands in a ticket too, as an open acceptance-criteria question carrying the RFC's recommendation, for the product side to answer.
-5. Let the user reshape the list. Create nothing until they approve it.
+5. Let the user reshape the list. Create nothing until they approve it. With a tracker, say beside the list that each ticket will also be created in Jira, in which project and under which epic, once they have seen it.
 6. On approval, write `tickets/INDEX.md` from `../lets-work/references/templates/tickets-index.md` with one row per approved ticket (its id linked to the `ticket.md` it will have, a title of about six words, its type, priority, `blocked-by` and linked spec ids, `🟣 ready` or `🔴 blocked` as the conventions give it, empty times), added below the existing rows when the index exists.
 
 ## One ticket at a time
@@ -53,6 +54,14 @@ For each approved ticket, create `tickets/T-<nnn>-<slug>/ticket.md` from `../let
 Show each ticket to the user before moving to the next.
 Log their corrections and any decision made on the way in `ticket.log.md`, and update the ticket's row in `tickets/INDEX.md` when one of its fields changed.
 
+## Mirror to Jira
+
+Only when the work's `tracker` is Jira; follow [`tracker.md`](../lets-work/references/tracker.md).
+
+1. When showing a ticket, show the Jira summary and description with it, so the user approves the exact text the team will read.
+2. On their approval, set `external-key: pending`, create the issue, write its key, and link its blockers. A ticket the verification bar keeps out of `todo` is not created yet.
+3. A later change to the title, description or criteria of a mirrored ticket is offered as an edit of its issue.
+
 ## The verification bar
 
 Reject a criterion, and say why, when:
@@ -66,6 +75,7 @@ A ticket with a rejected criterion stays out of `todo` until it is fixed.
 
 ## Finish
 
+With a tracker, list each ticket's Jira key, and what is still `pending` and why.
 Show `tickets/INDEX.md` and the waves, then list every ticket that is ready, as the conventions define it, highest priority first.
 When two or more are ready, give each one its start command for Claude Code and for Pi from the conventions' [parallel tickets](../lets-work/references/conventions.md), and suggest starting at most three at once.
 When only one is ready, point to `/to-subtasks <work-id> T-<nnn>` in this session.

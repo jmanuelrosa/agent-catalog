@@ -8,9 +8,9 @@ status: <draft | approved | done>
 
 Approved by the user on <YYYY-MM-DD>, or not yet.
 
-| Subtask | Title | Repo | Seat | Depends on | Status | Started | Done |
-|---|---|---|---|---|---|---|---|
-| [T-<nnn>.1](#<anchor of its section below>) | <about six words> | <repo-name> | <seat: the staff-engineer agent's name without -staff-engineer> | <subtask ids, or none> | ⚪ todo | | |
+| Subtask | Title | Repo | Seat | Depends on | Status | Started | Done | Key |
+|---|---|---|---|---|---|---|---|---|
+| [T-<nnn>.1](#<anchor of its section below>) | <about six words> | <repo-name> | <seat: the staff-engineer agent's name without -staff-engineer> | <subtask ids, or none> | ⚪ todo | | | <its Jira sub-task, or pending; empty when subtasks are not mirrored> |
 
 ## T-<nnn>.1: <Title>
 

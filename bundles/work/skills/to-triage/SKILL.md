@@ -45,7 +45,7 @@ For each item still without `Ruled on`, in the file's order:
 1. Show the item: id, severity, location, the finding or the comment, and the recommended ruling with its reason.
 2. Ask for the ruling, one item per question so the item shown is the item asked.
    The question itself carries the recommendation, since text printed before it can be collapsed out of view: the recommended ruling is the first option, its label ends in `(Recommended)`, and its description gives the reason in one line.
-   Every option's description says what that ruling means for this item (the fix it would make, the ticket it would open), not the generic definition below.
+   Every option's description says what that ruling means for this item (the fix it would make, the ticket it would open, in Jira too when the work has a tracker), not the generic definition below.
    - `fix`: change the code. Note what the fix should be if it is not obvious.
    - `reject`: leave the code. The reason is the record.
    - `defer`: real, but not in this PR. It becomes a new ticket.
@@ -60,7 +60,7 @@ When every item has `Ruled on`, set the round to `triaged`.
 Only after the last ruling:
 
 1. **Fixes.** Group the `fix` items by owning seat and dispatch each seat once with its items quoted in full, the files it may touch, and the instruction to leave changes uncommitted. For a trivial fix, make it directly. Write what changed into each item's `Outcome`.
-2. **Defers.** Create a ticket per `defer` in the same work (template: `../lets-work/references/templates/ticket.md`), citing the item id, and put the new ticket id in `Outcome`. Another session may be creating tickets too, so take the next id from the highest `T-<nnn>` in `tickets/` right before creating its directory, and add its row to `tickets/INDEX.md` as one new line.
+2. **Defers.** Create a ticket per `defer` in the same work (template: `../lets-work/references/templates/ticket.md`), citing the item id, and put the new ticket id in `Outcome`. Another session may be creating tickets too, so take the next id from the highest `T-<nnn>` in `tickets/` right before creating its directory, and add its row to `tickets/INDEX.md` as one new line. When the work's `tracker` is Jira, show the summary and description of each new issue together, and create them on the user's yes, as [`tracker.md`](../lets-work/references/tracker.md) gives it.
 3. **Replies.** For an external round, draft a reply per item under `Outcome`: what was changed, or the reason it was not. A reply to an item the record settled names the decision in plain words rather than by its id, which the reviewer may not know. Drafts stay in the file.
 4. **Re-check.** When fixes changed code, dispatch the `acceptance-checker` agent with the absolute path of `ticket.md` and of each repo's worktree, rewrite the evidence under each criterion, untick any that is no longer `met`, and write `../to-build/scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field. A criterion that fails now is reported before anything ships.
 5. Fill `Fixes applied`, set the round to `fixed`, and keep the ticket `in-review`.
@@ -73,4 +73,4 @@ Only after the last ruling:
 
 ## Finish
 
-Print the counts per ruling, split into settled by the record and ruled by the user, the files changed, the new ticket ids, and what comes next: ship the fixes, wait for the checks, then `/to-review <work-id> T-<nnn>` for the next round, or merge and run `/close-ticket <work-id> T-<nnn>`.
+Print the counts per ruling, split into settled by the record and ruled by the user, the files changed, the new ticket ids with their Jira keys, and what comes next: ship the fixes, wait for the checks, then `/to-review <work-id> T-<nnn>` for the next round, or merge and run `/close-ticket <work-id> T-<nnn>`.

@@ -36,7 +36,7 @@ A separate session inside a worktree is for building a repo in parallel, and onl
 A product repo's hooks and settings apply only to a session started in it, so a build from the home repo reads the repo's instruction file itself and goes without its hooks.
 
 - **Path**: `<main-checkout>/.worktrees/<work-id>-<ticket-id>/`, lowercase, for example `.worktrees/consent-v2-t-001/`.
-- **Branch**: `<type>/<external-key>-<slug>`, or `<type>/<slug>` when the ticket has no external key. The type is `feature`, `fix` or `chore` for a ticket of type `feature`, `bug` or `chore`, and the slug is the ticket's. `to-build` derives it and records it in the ticket's `branch` field, asking the user only when the ticket does not settle the type or slug.
+- **Branch**: `<type>/<external-key>-<slug>`, or `<type>/<slug>` when the ticket has no external key or it is still `pending`. The type is `feature`, `fix` or `chore` for a ticket of type `feature`, `bug` or `chore`, and the slug is the ticket's. `to-build` derives it and records it in the ticket's `branch` field, asking the user only when the ticket does not settle the type or slug.
 - **Created** by `to-build`'s `scripts/new-worktree.sh <checkout> <name> <branch>`, run by the home repo's session as `work-worktree`, or by the user in their own terminal on a hand-off. Under that name it runs plain git with hooks off, never installs dependencies and refuses `--grant`. It cuts the branch from the fetched default branch, makes git ignore `.worktrees/`, prints the worktree path, and returns the existing one when run again.
 - **Started** in its own session, only for a parallel build, with the home repo reachable, always with `WORK_ROOT` set to the root, since a product repository outside the home repo cannot find it by walking up:
   - **Claude Code**: `--add-dir <home repo>`, which loads the home repo's skills and lets the sandbox write the root and anything else under the home repo.
@@ -52,7 +52,7 @@ A product repo's hooks and settings apply only to a session started in it, so a 
   .verify/
     <repo>.md                  regression checks per repo, added by to-build, owned by the user
   <work-id>/
-    work.md                    title, status, created date, what was imported
+    work.md                    title, status, created date, tracker, what was imported
     compact.md                 in-flight state of a work-level session, from to-compact
     sources.md                 the single evidence file, append-only
     research.md                what the sources establish, current state
@@ -81,7 +81,7 @@ A product repo's hooks and settings apply only to a session started in it, so a 
 
 A work can start at any level, and `lets-work` is always where it starts: it creates the work, or imports what already exists (an RFC, specs, tickets) and maps it in.
 Documents above the starting level are simply absent, and no skill creates them as placeholders.
-An imported document carries `imported-from` with the `SRC` id of its verbatim original, and after import the local copy is the source of truth: nothing syncs back.
+An imported document carries `imported-from` with the `SRC` id of its verbatim original, and after import the local copy is the source of truth: nothing syncs back, except tickets in a work with a [tracker](#the-tracker).
 
 ## Ids
 
@@ -116,7 +116,7 @@ Status values:
 - Review round: `open`, `triaged`, `fixed`.
 - Compact: `open`, `resumed`.
 
-A subtask's repo, seat, dependencies, status and times live only in the table at the top of `subtasks.md`, so the overview and the detail never disagree; its section below holds what the build reads and writes as it goes.
+A subtask's repo, seat, dependencies, status, times and tracker key live only in the table at the top of `subtasks.md`, so the overview and the detail never disagree; its section below holds what the build reads and writes as it goes.
 `Started` is written when a subtask first goes `in-progress` and `Done` when it goes `done`, both as local `YYYY-MM-DD HH:MM` from `date '+%Y-%m-%d %H:%M'`; a resumed or re-examined subtask keeps its first `Started`.
 
 `tickets/INDEX.md` holds one row per ticket, mirroring its frontmatter (title, type, priority, blocked-by, spec-refs, status), so the work's tickets read at a glance; the ticket's frontmatter stays the source of truth when the two disagree.
@@ -159,9 +159,19 @@ A cell that still has a plain status gets its colour the next time a skill updat
 4. **Nothing invented.** A point the user did not decide is written as an open question, never filled with a plausible default.
 5. **Atomic documents.** A spec or a ticket is a two-minute read. When a document grows, move detail one level down or split it; do not add sections.
 6. **State lives in the artifact you own.** Update the `status` and the `Next` section of the document you worked on, and nothing else. There is no shared state file, so two sessions on two tickets never write the same file, with one exception: a session updates its own ticket's row in `tickets/INDEX.md` by an edit of that line alone, adds a ticket it creates as one new line, and, when it closes a ticket, corrects the `Status` cell of the `todo` tickets' rows the same way, never by rewriting the file. Otherwise `INDEX.md` and `work.md` are only edited by the skill that creates or closes the things they list.
-7. **Local only.** No skill of this bundle commits, pushes, posts a comment, or publishes to Notion, Jira or any board. Shipping is the user's, through their own commands, whenever they decide.
+7. **Local only, except the tracker.** No skill of this bundle commits, pushes, posts a comment, or publishes to Notion or any board. Shipping is the user's, through their own commands, whenever they decide. The one exception is a work whose `tracker` is Jira: its tickets, subtasks and their statuses are mirrored there, as [the tracker](#the-tracker) describes, and nothing else is.
 8. **Resume from disk.** Start every run by reading the documents you need, not by asking the user to recap. End every run by telling the user what was written and which skill comes next.
 9. **Run it, or hand over the exact command.** Before leaving a step to the user (installing dependencies, running a test or a check, starting a service), try it in this session, in the worktree it belongs to. Hand it over only when it cannot run here, and then say why (the error it gave, or the sandbox or policy that blocks it). A step handed over, and the next skill, is a ready-to-paste command block, never prose such as "run the spec in the api worktree": it starts with `cd <absolute path of the worktree>`, lists every command in the order to run them, and works in the user's shell. A next skill that runs in another directory comes with the command that starts the session there, as `to-build`'s hand-off does.
+
+## The tracker
+
+Some projects use Jira as their board, and some use none.
+The `tracker` field of `work.md` says which this work is, and it is the only place a skill looks.
+
+- `none`, or no such field: nothing leaves the work directory.
+- `type: jira`: every ticket is also a Jira issue, every subtask a sub-task of it when `subtasks` is `yes`, and their statuses follow the local ones. Read [`tracker.md`](tracker.md) (beside this file) before creating, changing or closing a ticket or subtask, and report at the end what was mirrored, with its keys, and what is still `pending`.
+
+The user turning it on is what allows these writes; a harness that still asks before each one is right to.
 
 ## Settle from the record
 

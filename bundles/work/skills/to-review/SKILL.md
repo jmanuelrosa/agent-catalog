@@ -14,11 +14,12 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 This skill only reads the repository and the PR.
 It edits no code, stages nothing, and posts no comment.
+Its one outside write is the status of the ticket's Jira issue, in a work with a tracker.
 
 ## Preflight
 
 1. **Our tickets only.** Without a work id and a ticket, stop: point to `/lets-work` and `/to-tickets`. Someone else's PR is not reviewed here; point to `/review-pr` instead.
-2. Read `ticket.md` for the PR of each repo. If the `pr` field is empty, find the open PR of the ticket's branch and record it. In a repo where the user works without PRs, review the ticket branch against the default branch and record `pr: none`; otherwise, with no PR yet, stop and tell the user to ship a draft first.
+2. Read `ticket.md` for the PR of each repo. If the `pr` field is empty, find the open PR of the ticket's branch and record it. In a repo where the user works without PRs, review the ticket branch against the default branch and record `pr: none`; otherwise, with no PR yet, stop and tell the user to ship a draft first. When the work's `tracker` is Jira and the ticket is `in-review`, catch up and move its issue to the in-review status, as [`tracker.md`](../lets-work/references/tracker.md) gives it; a failure there does not stop the review.
 3. **CI gate.** Read the check status of the PR or the branch. If any check is pending or failing, stop and name the checks; a review of code that does not pass is a review of the wrong diff. If the repo has no checks configured, go on and record `no checks configured` in the round.
 4. **Mergeability.** Read whether the PR conflicts with its base, and which of its changed files the base has also changed since the branch point. Neither stops the review; both go into the dispatch and the round.
 5. Read the comments already on the PR, bot comments included. They are claims for the reviewer to verify, not findings.
