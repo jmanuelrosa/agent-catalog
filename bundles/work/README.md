@@ -29,6 +29,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 
 Every skill takes a work id, or the path of a document that carries one.
 None of them commits, pushes, posts or publishes; shipping stays yours.
+The one exception is opt-in: a work that uses Jira has its [tickets and subtasks mirrored there](#jira).
 
 ## The flow
 
@@ -121,6 +122,29 @@ It creates the worktree through `work-worktree`, a copy of its script your machi
 Where `work-worktree` is missing or fails, it hands you one command instead that creates the worktree from your terminal and starts a new session inside it.
 The worktree stays until its branch lands.
 
+## Jira
+
+Where Jira is the team's board, a new ticket is also a new issue, a subtask is a sub-task of it, and their statuses follow as the work moves.
+The setting is per project, so nothing reaches Jira anywhere else.
+
+- **The default** is a `## Tracker` section in the home repo's `AGENTS.md`, which `/lets-work` asks about once: the Jira project, the epic, whether subtasks are mirrored too, and the project's own names for issue types and statuses.
+- **Each work** carries its own copy in `work.md`, which can differ, and that is what the skills read. To turn it on for a work that is already open, run `/lets-work <work-id>`.
+
+| You run | Jira gets |
+|---|---|
+| `/to-tickets` | an issue per ticket, once you have approved its text, with its blockers linked |
+| `/to-subtasks` | a sub-task per subtask, when you approve the list |
+| `/to-build` | the issue in progress, each sub-task moved as it starts and finishes |
+| `/to-review` | the issue in review, now that its PR exists |
+| `/to-triage` | an issue per deferred finding |
+| `/close-ticket`, `/archive-work` | the issue done |
+
+The local files stay the source of truth, and nothing is copied back from Jira without asking.
+A Jira failure never stops the work: the key stays `pending` and the next run retries it.
+Nothing is ever deleted, commented on or moved backwards there.
+Set `subtasks: no` when small build steps would crowd the board.
+The rules are in [`tracker.md`](skills/lets-work/references/tracker.md).
+
 ## A worked example
 
 ```text
@@ -165,7 +189,7 @@ One ticket, from plan to merge:
 The bundle follows the [home repo pattern](https://www.aihero.dev/the-home-repo-pattern): every session starts in one private repository that holds your agent instructions and a pointer to each product repo, and the work lives there.
 
 1. Add the bundle to the home repo with kura.
-2. Run `/lets-work` there. The first run asks whether this folder is your home repo, then creates `.work/` and sets the rest up from one plan you approve: an `AGENTS.md` with a pointer to each product repo (`<name> (<what it is>): <path>. Clone from <remote> if missing.`), a `CLAUDE.md` that imports it when you use Claude Code, the shared docs you choose to copy into `docs/`, and the `.gitignore` lines a git home repo needs. It never touches the product repos, and commits nothing.
+2. Run `/lets-work` there. The first run asks whether this folder is your home repo, then creates `.work/` and sets the rest up from one plan you approve: an `AGENTS.md` with a pointer to each product repo (`<name> (<what it is>): <path>. Clone from <remote> if missing.`) and a `## Tracker` section saying whether Jira is the board, a `CLAUDE.md` that imports it when you use Claude Code, the shared docs you choose to copy into `docs/`, and the `.gitignore` lines a git home repo needs. It never touches the product repos, and commits nothing.
 
 No permission entries are needed, because the root sits inside the project the agent already writes to.
 A worktree session reaches it through `WORK_ROOT`, plus `--add-dir <home repo>` in Claude Code, or in Pi `--skill <home repo>/.agents/skills` and the worktree's own sandbox and permission grant that `new-worktree.sh --grant <root>` writes.
@@ -179,7 +203,8 @@ Only `/lets-work` creates the root, and only after you confirm the path, so a pr
 - The staff-engineer seats installed in the project, which `/to-subtasks` assigns and `/to-build` dispatches.
 - The `code-reviewer` agent, which `/to-review` runs with the nit cap lifted and a blind sample.
 - `acceptance-checker`, this bundle's only agent: read-only, it verifies each acceptance criterion by the method the ticket names.
-- `research`, `grilling` and `domain-modeling`, declared in `bundle.json`; `unslop` is global and applied directly.
+- `jira`, whose writing rules and `adf.py` build the issue descriptions, and `acli`, only for a work that uses Jira.
+- `research`, `grilling`, `domain-modeling` and `jira`, declared in `bundle.json`; `unslop` is global and applied directly.
 
 ## Deprecated by this bundle
 
@@ -187,4 +212,4 @@ The registries carry the record: a `deprecated` object (`since`, `replaced_by`, 
 Upstream skills are covered too, since their rows are local even though their files are overwritten on every sync.
 Local artifacts also keep a `[deprecated]` description prefix, because the description is the only part an agent sees when it picks a skill.
 
-Kept on purpose, because something in use loads them: `jira` (`ac`, `research`, `pr`), `diagram` (`ship`, `pr`), `planning-and-task-breakdown` and `incremental-implementation` (`architect`), `agent-audit` (the setup reviewers), `how`, `teach` and `unslop` (`teammate`), and `handoff` (the global instructions offer it before a session gets expensive).
+Kept on purpose, because something in use loads them: `jira` (`ac`, `research`, `pr`, and this bundle), `diagram` (`ship`, `pr`), `planning-and-task-breakdown` and `incremental-implementation` (`architect`), `agent-audit` (the setup reviewers), `how`, `teach` and `unslop` (`teammate`), and `handoff` (the global instructions offer it before a session gets expensive).

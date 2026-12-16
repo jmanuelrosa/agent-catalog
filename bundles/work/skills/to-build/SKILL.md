@@ -16,14 +16,14 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 1. Read `ticket.md` and `subtasks.md`. If `subtasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
 2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's subtasks only. Not found, as in the home repo: [open the worktrees](#open-the-worktrees) and build every repo's subtasks from this session.
-3. Set the ticket to `in-progress`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `Started` when it is empty.
+3. Set the ticket to `in-progress`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `Started` when it is empty. With a tracker, catch up as [Mirror to Jira](#mirror-to-jira) gives it, before any branch is named, since the branch carries the key.
 4. Resume from the table at the top of `subtasks.md`: subtasks already `done` are skipped, a subtask left `in-progress` is re-examined against its `Done when` before anything is redone, and a subtask left `blocked` runs when `ticket.log.md` now answers it, or waits for the [round of questions](#resolve-a-blocker) otherwise.
 
 ## Open the worktrees
 
 For each repo of the ticket that has subtasks:
 
-1. Derive the branch name from the ticket, in the shape the conventions give, and record it in the ticket's `branch` field. Ask only when the ticket's type or slug does not settle it, with the name you recommend.
+1. Derive the branch name from the ticket, in the shape the conventions give, and record it in the ticket's `branch` field. Ask only when the ticket's type or slug does not settle it, with the name you recommend, or when the work has a tracker and the ticket still has no Jira key: a branch named without it is not linked to the issue, so the user chooses between waiting and going on without.
 2. Create it with `work-worktree <checkout> <name> <branch>` when `command -v work-worktree` finds it, else this skill's `scripts/new-worktree.sh` by absolute path with the same arguments. `work-worktree` is that script installed where no sandbox can write, and every harness runs it outside its sandbox only when it is called bare: absolute paths as arguments, no `cd`, no environment assignment, pipe, redirection or substitution. Keep the path it prints as that repo's worktree. Rerunning it returns the existing worktree, so a resumed ticket reuses its tree.
 3. Read the repo's own `AGENTS.md` or `CLAUDE.md` from the worktree. This session did not start there, so those instructions are not loaded, and neither are the repo's hooks or settings.
 
@@ -58,6 +58,17 @@ For each subtask of this session's repos, one repo at a time, in order (or only 
 
 **Parallel batches.** Before starting a subtask, collect every subtask of this session's repos that is ready (its dependencies `done`, itself neither `done` nor `blocked`) and marked `Independent: yes`. When there are two or more, mark them all `in-progress` and dispatch them together, one seat each in a single message so they run at once, each brief naming only its own repo's worktree. When they have all returned, take step 3 for each in turn, running the `Done when` checks one at a time, since checks sharing a worktree can contend. A subtask marked `no` runs alone, never beside a batch, and a subtask this session builds itself never runs beside seats.
 A subtask named in ARGUMENTS runs alone.
+
+## Mirror to Jira
+
+Only when the work's `tracker` is Jira; follow [`tracker.md`](../lets-work/references/tracker.md).
+This session makes every call itself; a seat never does.
+
+- At preflight: create what is `pending` and move the issue to its in-progress status.
+- With `subtasks: yes`: move a sub-task when its row goes `in-progress` or `done`, right after the row is written, and create one for a subtask added during the build. Parallel subtasks are moved one after the other.
+- The ticket going `in-review` moves nothing yet; `/to-review` moves the issue once the PR exists.
+
+A failed call never stops a subtask.
 
 ## Resolve a blocker
 
@@ -97,4 +108,4 @@ The file belongs to the user: a check whose behaviour changed on purpose is edit
 
 ## Finish
 
-Send a push notification when the harness offers one, then state the subtasks run, the criteria met and not met, the files changed per repo, any subtask still `blocked` with its question and recommendation, and what the user does next as commands, per the conventions' rule 9: each repo's worktree path with what is left to run there, `/deliver` to commit and open the draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.
+Send a push notification when the harness offers one, then state the subtasks run, the criteria met and not met, the files changed per repo, any subtask still `blocked` with its question and recommendation, what Jira did not take, and what the user does next as commands, per the conventions' rule 9: each repo's worktree path with what is left to run there, `/deliver` to commit and open the draft PR, then `/to-review <work-id> T-<nnn>` once its checks pass.

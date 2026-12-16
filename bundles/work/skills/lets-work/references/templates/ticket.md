@@ -15,7 +15,7 @@ repos:
 branch: <one per repo, filled when work starts>
 pr: <one URL per repo, filled when the PR exists>
 checked: <one per repo, written when the criteria are checked: the tree fingerprint the evidence holds for>
-external-key: <the Jira key or issue URL it was imported from, or where the user exported it>
+external-key: <the Jira key or issue URL it was imported from or mirrored to; pending when it is approved for Jira and not there yet; empty otherwise>
 ---
 
 # T-<nnn>: <Title>

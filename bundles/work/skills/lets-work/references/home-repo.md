@@ -4,24 +4,26 @@ Follows the [home repo pattern](https://www.aihero.dev/the-home-repo-pattern): o
 Anything true of one product repo alone (its build and test commands, its own `AGENTS.md`, its docs) stays in that repo.
 
 Run this when `lets-work` has just created the root in a folder the user confirmed is their home repo, or when the root exists but the home repo's instruction file has no repo pointers yet.
+When only its `## Tracker` section is missing, settle and add that section alone.
 It authors the home repo's files and nothing else: it never edits, commits in, or deletes anything inside a product repo.
 
 ## 1. Inventory, read-only
 
 - **Repos.** Every git repository directly inside the home folder, and those beside it in its parent folder; the user picks which belong. For each: its directory name, what it is in one line (from its README or manifest description, asked when neither says), its path (relative when inside the home folder, absolute otherwise), its `origin` remote, and whether it has its own `AGENTS.md` or `CLAUDE.md`.
 - **Instruction files.** Which file each harness the user runs loads at session start: `AGENTS.md` for Pi and Codex, `CLAUDE.md` for Claude Code. Ask which harnesses they use.
+- **Tracker.** Whether tickets are mirrored to Jira, settled as [`tracker.md`](tracker.md) describes.
 - **Shared material.** Docs repeated across the product repos, or that describe more than one of them: coding standards, a glossary, decisions that span systems. Note each with where it lives.
 - Never read `.env` files or anything else that holds secrets.
 
 ## 2. One plan, one approval
 
-Show the plan before writing anything: a table of the repos with the pointer line each gets, the files to create or extend, and the shared docs proposed for copying.
+Show the plan before writing anything: a table of the repos with the pointer line each gets, the `## Tracker` section, the files to create or extend, and the shared docs proposed for copying.
 Ask the open questions in one numbered round, each with a recommended answer.
 Change nothing until the user approves; apply only what they approved.
 
 ## 3. Apply
 
-1. **`AGENTS.md`.** Create it when missing, with one line saying this is the home repo and a `## Repos` section. When it exists, add only the section, and never rewrite what is there. One pointer per repo:
+1. **`AGENTS.md`.** Create it when missing, with one line saying this is the home repo, a `## Repos` section and a `## Tracker` section in the shape `tracker.md` gives. When it exists, add only the sections it lacks, and never rewrite what is there. One pointer per repo:
 
    ```markdown
    - <name> (<what it is>): <path>. Clone from <remote> if missing. Read its AGENTS.md before changing it.

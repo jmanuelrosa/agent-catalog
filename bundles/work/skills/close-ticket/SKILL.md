@@ -38,12 +38,13 @@ Only when every check passes:
 1. Set the ticket to `done` in its frontmatter and its row of `tickets/INDEX.md`.
 2. Replace its `Next` section with `Closed on <YYYY-MM-DD>.`
 3. Work out again which `todo` tickets of the work are ready, and correct the `Status` cell of each row of `tickets/INDEX.md` that changed, one line at a time. Their `ticket.md` files are not touched.
+4. When the work's `tracker` is Jira, catch up and move the issue, and any sub-task behind it, to the done status, as [`tracker.md`](../lets-work/references/tracker.md) gives it. A failure there does not reopen the ticket; report it.
 
 Running the skill is the user's request to close, so it asks for no second confirmation.
 
 ## Keep it open
 
-When any check fails, write nothing: the ticket keeps its status.
+When any check fails, write nothing, in Jira either: the ticket keeps its status.
 Print one line per failed check with the exact thing that is open and its id (`T-004.3` is `blocked`, `AC-2` has no evidence, `R2` is `triaged`, the PR URL waits for an approval), then the one step to take first, as a command the conventions' rule 9 shapes.
 The first step is the one for the earliest failed check in the table, since the later ones usually depend on it.
 
@@ -51,7 +52,7 @@ The first step is the one for the earliest failed check in the table, since the 
 
 - Never tick a criterion, rule on an item, change a subtask or merge a PR to make a check pass. Each belongs to the skill named beside it, or to the user.
 - No override: when the user wants the ticket closed with something open, name the skill that settles it (a criterion dropped with `/to-tickets`, an item deferred with `/to-triage`).
-- The external tracker is not touched. When `external-key` is set, remind the user that closing it there is their step.
+- Without a tracker in `work.md`, the external ticket is not touched. When `external-key` is set, remind the user that closing it there is their step.
 - Entries under `## Regressions` in the ticket never hold it back; repeat them in the report.
 
 ## Finish
