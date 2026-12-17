@@ -45,6 +45,7 @@ Its one outside write is the status of the ticket's Jira issue, in a work with a
    When preflight found conflicts or base changes in the same files, say so at the top of the round: the diff reviewed is not the diff that will merge.
 4. Leave `Ruling`, `Ruled by`, `Why`, `Ruled on` and `Outcome` empty; they belong to triage.
 5. An item an earlier round already ruled `reject` is not raised again unless the code changed under it; if it is, cite the earlier item.
+6. Set the ticket's `Next` cell in `tickets/INDEX.md` to `/to-triage`, by an edit of that line alone.
 
 ## Finish
 

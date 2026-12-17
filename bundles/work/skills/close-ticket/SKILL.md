@@ -35,9 +35,9 @@ A check that cannot be read (no network, a missing file) has failed, with that a
 
 Only when every check passes:
 
-1. Set the ticket to `done` in its frontmatter and its row of `tickets/INDEX.md`.
+1. Set the ticket to `done` in its frontmatter and its row of `tickets/INDEX.md` (`Status`, and `Next` to `none`).
 2. Replace its `Next` section with `Closed on <YYYY-MM-DD>.`
-3. Work out again which `todo` tickets of the work are ready, and correct the `Status` cell of each row of `tickets/INDEX.md` that changed, one line at a time. Their `ticket.md` files are not touched.
+3. Work out again which `todo` tickets of the work are ready, and correct the `Status` and `Next` cells of each row of `tickets/INDEX.md` that changed, one line at a time. Their `ticket.md` files are not touched.
 4. When the work's `tracker` is Jira, catch up and move the issue, and any sub-task behind it, to the done status, as [`tracker.md`](../lets-work/references/tracker.md) gives it. A failure there does not reopen the ticket; report it.
 
 Running the skill is the user's request to close, so it asks for no second confirmation.

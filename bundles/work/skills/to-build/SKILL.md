@@ -16,7 +16,7 @@ First read `../lets-work/references/conventions.md` (sibling of this skill's bas
 
 1. Read `ticket.md` and `subtasks.md`. If `subtasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
 2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's subtasks only. Not found, as in the home repo: [open the worktrees](#open-the-worktrees) and build every repo's subtasks from this session.
-3. Set the ticket to `in-progress`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `Started` when it is empty. With a tracker, catch up as [Mirror to Jira](#mirror-to-jira) gives it, before any branch is named, since the branch carries the key.
+3. Set the ticket to `in-progress`, in its frontmatter and its row in `tickets/INDEX.md` (`Status`, and `Next` to `/to-build`), writing the row's `Started` when it is empty. With a tracker, catch up as [Mirror to Jira](#mirror-to-jira) gives it, before any branch is named, since the branch carries the key.
 4. Resume from the table at the top of `subtasks.md`: subtasks already `done` are skipped, a subtask left `in-progress` is re-examined against its `Done when` before anything is redone, and a subtask left `blocked` runs when `ticket.log.md` now answers it, or waits for the [round of questions](#resolve-a-blocker) otherwise.
 
 ## Open the worktrees
@@ -89,7 +89,7 @@ When every subtask of the ticket is `done`:
 3. For each criterion, write the evidence it returned under the criterion in `ticket.md`, and tick the box only for a `met` verdict. Write `scripts/tree-fingerprint.sh <worktree>`, run by absolute path, into the ticket's `checked` field for each repo: it names the exact tree the evidence holds for, and survives the commit.
 4. A `not-met` criterion becomes a new subtask for the owning seat, appended to `subtasks.md` as a new row and section and run like the others. An `unverifiable` one whose `run` commands this session can carry out in the worktree (installing dependencies, starting a service the repo's compose file defines) is run here, and the checker dispatched again for that criterion. Otherwise it is reported to the user with what was missing and its `run` commands, as the conventions' rule 9 shapes them.
 5. A `not-met` regression check is written under a `## Regressions` heading in `ticket.md` with its evidence and reported to the user. It never becomes a subtask and never holds the ticket back: the break may predate this ticket, and fixing it would widen the ticket without the user's agreement.
-6. When every box is ticked, set the ticket to `in-review`, in its frontmatter and its row in `tickets/INDEX.md`, writing the row's `In review`, then [record the regression checks](#record-the-regression-checks). Otherwise it stays `in-progress`.
+6. When every box is ticked, set the ticket to `in-review`, in its frontmatter and its row in `tickets/INDEX.md` (`Status`, and `Next` to `/to-review`), writing the row's `In review`, then [record the regression checks](#record-the-regression-checks). Otherwise it stays `in-progress`.
 
 ## Record the regression checks
 
