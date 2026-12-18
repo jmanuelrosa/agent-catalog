@@ -1,7 +1,7 @@
 # work
 
 A file-backed workflow from RFC to merged pull request.
-Thirteen small skills, each doing one step, each reading and writing a local work directory so that any session resumes from disk instead of from chat history.
+The skills keep their state in a local work directory so that any session resumes from disk instead of from chat history.
 
 ## Why
 
@@ -13,7 +13,8 @@ Here every step is saved as it happens: the sources that were read, each questio
 
 | Skill | Run it when | Reads | Writes |
 |---|---|---|---|
-| `/lets-work` | always first: a new work, or new material for one | what you already have (Notion, Jira, issues, files) | `work.md`, imported documents |
+| `/lets-work` | starting a work or importing an artifact it does not have yet | what you already have (Notion, Jira, issues, files) | `work.md`, imported documents |
+| `/update-work` | a new or revised source might change work under way | the source delta, current decisions and downstream artifacts | `sources.md`, approved local amendments and follow-up tickets |
 | `/work-status` | you come back, or want to know what is next | frontmatter of every document | nothing |
 | `/to-compact` | the session is getting heavy: save, `/clear`, then `resume` | the conversation, the scope's frontmatter | `compact.md` beside the ticket or the work |
 | `/to-research` | first, to find out what is true before deciding (a spike) | the sources you point at | `sources.md`, `research.md` |
@@ -62,7 +63,7 @@ flowchart TD
 
 ## Starting points
 
-`/lets-work` is always the first step.
+`/lets-work` is the first step for a new work.
 It asks once what already exists, imports each item verbatim into `sources.md`, maps it into the work's documents with `status: imported`, and names the next step.
 The owning skill then challenges what was imported instead of writing it again.
 
@@ -76,10 +77,18 @@ The owning skill then challenges what was imported instead of writing it again.
 | Job, the tickets already exist in Jira | the Jira keys | `/to-tickets` challenges them, then `/to-subtasks` |
 | Open source, an issue you will fix | the issue URL | `/to-tickets` challenges it, then `/to-subtasks` |
 | A bug | the bug report or its ticket key | `/to-tickets`, `/to-subtasks` |
-| A work already open, with new material | `/lets-work <work-id>` and the new links | the owning skill of whatever was added |
+| An open work missing an existing spec or ticket | `/lets-work <work-id>` and the artifact links | the owning skill challenges the import |
 
 `/to-review` and `/to-triage` are for your own tickets: someone else's PR, an open-source one included, is reviewed with `/review-pr` instead.
 In a repo with no CI, `/to-review` proceeds and records it; in a repo where you push branches without PRs, it reviews the branch against the default branch.
+
+## When a source changes mid-work
+
+Run `/update-work <work-id> <source>` in Claude Code, or `/skill:update-work <work-id> <source>` in Pi.
+Pass the new Slack thread, the link or path of the revised RFC, or a `SRC` id already captured in the work.
+Pass the original link again to check for a newer version; the old capture stays in `sources.md`.
+The skill shows what can continue, what should pause or change now, and what can become a follow-up ticket under the same work ID.
+It writes only approved local amendments or follow-ups, without rewriting landed tickets.
 
 ## Where the files live
 

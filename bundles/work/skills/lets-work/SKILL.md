@@ -1,6 +1,6 @@
 ---
 name: lets-work
-description: The entry point of every piece of work - on first use sets the folder up as the home repo (work root, AGENTS.md with a pointer to each product repo and whether Jira is the board, shared docs), creates its local work directory, or opens an existing one, asks once what already exists (notes, an RFC, specs, Jira tickets, GitHub or GitLab issues), imports each verbatim and maps it into the work's documents, then names the step to run next. Use when the user starts a work, wants to bring an existing RFC, spec or ticket into one, or adds new material to a work already open.
+description: The entry point of every piece of work - on first use sets the folder up as the home repo (work root, AGENTS.md with a pointer to each product repo and whether Jira is the board, shared docs), creates its local work directory, or opens an existing one, asks once what already exists (notes, an RFC, specs, Jira tickets, GitHub or GitLab issues), imports each verbatim and maps it into the work's documents, then names the step to run next. Use when the user starts a work or imports material not yet mapped into it, such as a spec written meanwhile or a new tracker ticket.
 argument-hint: "[<work-id>] [links, keys or paths of what already exists]"
 disable-model-invocation: true
 ---
@@ -9,6 +9,7 @@ disable-model-invocation: true
 
 Every work starts here, wherever it starts from: nothing written yet, an RFC in Notion, specs from before, tickets already in Jira, an issue on GitHub.
 This skill brings what exists into the work directory and decides where to go next.
+For new or revised evidence that might change work already under way, use [`/update-work`](../update-work/SKILL.md) instead of re-importing the mapped artifacts.
 It authors no work document: it maps, and the owning skill challenges what was mapped.
 The one thing it writes from scratch is the home repo's own setup, the first time.
 
