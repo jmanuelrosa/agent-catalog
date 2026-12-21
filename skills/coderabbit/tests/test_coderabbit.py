@@ -42,6 +42,7 @@ FENCE = "```"
 
 REPO_SLUG = "acme/api"
 PR_NUMBER = 42
+HEAD_SHA = "f00d"
 
 # Exits 97 on an unmatched call, so a case that forgets a rule fails loudly
 # instead of quietly reading an empty result as "no threads". Rules may also match
@@ -126,8 +127,9 @@ def context(stub_gh, project):
 
 
 def comment(login=BOT, body="The session may be null here.", cid=1001,
-            path="src/a.ts", line=42, diff=None):
+            path="src/a.ts", line=42, diff=None, reviewed="c0ffee"):
     return {
+        "originalCommit": {"oid": reviewed},
         "databaseId": cid,
         "author": {"login": login},
         "body": body,
@@ -150,12 +152,13 @@ def thread(tid="PRRT_a", resolved=False, outdated=False, path="src/a.ts", line=4
     }
 
 
-def page(nodes, has_next=False, cursor=None):
+def page(nodes, has_next=False, cursor=None, head=HEAD_SHA):
     return json.dumps(
         {
             "data": {
                 "repository": {
                     "pullRequest": {
+                        "headRefOid": head,
                         "reviewThreads": {
                             "pageInfo": {"hasNextPage": has_next, "endCursor": cursor},
                             "nodes": nodes,
@@ -257,6 +260,20 @@ def test_an_outdated_thread_is_skipped(context):
     model = model_of(context({"gh": one_page([thread(outdated=True)])}))
     assert flat(model) == []
     assert model["skipped"] == {"outdated": 1}
+
+
+def test_a_thread_outdated_only_by_a_base_change_survives(context):
+    """Given an outdated thread posted on the PR's current head, When context runs, Then it
+    is kept and flagged, because no commit moved the code under it.
+
+    Retargeting a PR to another base marks every thread outdated, and skipping them
+    hid unanswered findings behind a count.
+    """
+    stale = thread(outdated=True, line=None, comments=[comment(reviewed=HEAD_SHA)])
+    proc = context({"gh": one_page([stale])}, as_json=False)
+    assert proc.returncode == EXIT_OK, proc.stderr
+    assert "src/a.ts:42 severity=comment outdated=base-change" in proc.stdout
+    assert "Nothing to triage" not in proc.stdout
 
 
 def test_a_thread_from_another_author_is_skipped(context):
@@ -388,6 +405,20 @@ def test_a_nitpick_is_labelled_as_one(context):
     assert flat(model)[0]["severity"] == "nitpick"
 
 
+def test_a_level_badge_sets_the_severity(context):
+    """Given an inline comment in the grouped layout, headed by a level badge, When context
+    runs, Then the badge decides the severity, since the older labels are gone."""
+    def badged(level):
+        return f'**<picture><img src="x.svg" alt=""></picture> {level}** \u00b7 **Correctness**\n\nText.'
+
+    nodes = [
+        thread(tid=f"PRRT_{level}", line=i, comments=[comment(body=badged(level), cid=i, line=i)])
+        for i, level in enumerate(("Major", "Minor", "Trivial"), 1)
+    ]
+    model = model_of(context({"gh": one_page(nodes)}))
+    assert [t["severity"] for t in flat(model)] == ["potential", "warning", "nitpick"]
+
+
 def test_threads_group_by_path_in_sorted_order(context):
     """Given threads on three files, When context runs, Then they group by path in name
     order with each file's threads in line order."""
@@ -491,6 +522,105 @@ def test_an_outside_diff_finding_surfaces_from_the_review_body(context):
     assert (found["level"], found["title"]) == ("major", "Make delete refuse an in-use endpoint.")
     assert "never checks for forwarding domains" in found["body"]
     for leaked in ("Prompt for AI Agents", "guard()", "cr-comment", "<dd>"):
+        assert leaked not in found["body"]
+
+
+def grouped_review_body(fid="c5d1"):
+    """A review body in the grouped layout, shaped like CodeRabbit's markup: one inline
+    group listing a thread's title, one outside-diff group, and the closing prompt."""
+    def badge(alt):
+        return (f'<summary><sub><picture><source srcset="x-dark.svg" />'
+                f'<img alt="{alt}" src="x.svg" /></picture></sub> \u00b7 1</summary>')
+
+    return f"""<!-- coderabbit-ai-generated:v1 -->
+
+<!-- actionable-findings-layout:v1 -->
+
+## Review comments
+
+#### Inline Comments
+
+<dl><dd>
+
+<details>
+{badge("Major")}
+
+<dl><dd>
+
+<ol>
+<li><a href="https://example.invalid/f1">Guard the null session.</a><!-- actionable-inline:aa11 --></li>
+</ol>
+
+</dd></dl>
+
+</details>
+
+<details>
+{badge("Outside diff")}
+
+<dl><dd>
+
+<ol>
+<li><div><strong>Refetches can replace a newer timestamp with an older one.</strong></div>
+<div><code>src/domain/list.ts</code>, lines <code>255\u2013256</code> \u00b7 <strong>Functional Correctness</strong> \u00b7 <strong>Minor</strong> \u00b7 <strong>Quick win</strong></div>
+<div>A refetch restores the remembered object, so <code>keepLast</code> drops a newer time.</div>
+<div>Keep the current time when the refetch sets it.</div>
+
+<!-- ai-agent-prompt:start -->
+
+<details>
+<summary><picture><img src="bot.svg" alt=""></picture> Prompt to fix issue</summary>
+<dl>
+<dd>
+
+{FENCE}
+Verify each finding against current code.
+{FENCE}
+
+</dd>
+</dl>
+</details>
+
+<!-- ai-agent-prompt:end -->
+
+<!-- cr-comment:v1:{fid} --></li>
+</ol>
+
+</dd></dl>
+
+</details>
+
+</dd></dl>
+
+---
+
+<details>
+<summary><picture><img src="bot.svg" alt=""></picture> Prompt to fix all issues</summary>
+
+{FENCE}
+Outside diff comments: update keepLast.
+{FENCE}
+
+</details>
+"""
+
+
+def test_an_outside_finding_in_the_grouped_layout_surfaces(context):
+    """Given a review body in the grouped layout, When context runs, Then the outside-diff
+    group's finding surfaces with its path, lines, level and title, and the inline group
+    and both prompt blocks stay out.
+
+    That layout has no counted heading, so the heading-based lookup alone found nothing.
+    """
+    model = model_of(context({"gh": outside_rules([grouped_review_body()])}))
+    [found] = model["outside"]
+    assert found["id"] == "c5d1"
+    assert (found["path"], found["lines"]) == ("src/domain/list.ts", "255-256")
+    assert (found["level"], found["title"]) == (
+        "minor", "Refetches can replace a newer timestamp with an older one.")
+    assert "so `keepLast` drops a newer time." in found["body"]
+    assert "Keep the current time" in found["body"]
+    for leaked in ("Prompt to fix", "Verify each finding", "cr-comment", "<div>", "Quick win"):
         assert leaked not in found["body"]
 
 
@@ -705,11 +835,13 @@ def test_a_reply_with_a_long_dash_is_refused_before_posting(apply_plan):
     assert proc.returncode == APPLY_INVALID_PLAN
 
 
-def test_a_reply_echoing_the_agent_prompt_is_refused(apply_plan):
-    """Given a reply that pastes CodeRabbit's prompt block back, When apply runs, Then it refuses."""
+@pytest.mark.parametrize("heading", ["Prompt for AI Agents", "Prompt to fix issue", "Prompt to fix all issues"])
+def test_a_reply_echoing_the_agent_prompt_is_refused(apply_plan, heading):
+    """Given a reply that pastes CodeRabbit's prompt block back, under either layout's
+    heading, When apply runs, Then it refuses."""
     plan = base_plan(
         [{"thread": "PRRT_b", "verdict": "reply", "reply_to": 1001,
-          "body": "@coderabbitai Prompt for AI Agents: fix this."}]
+          "body": f"@coderabbitai {heading}: fix this."}]
     )
     assert apply_plan({"gh": apply_rules()}, plan).returncode == APPLY_INVALID_PLAN
 

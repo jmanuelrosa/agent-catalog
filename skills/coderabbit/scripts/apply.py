@@ -21,7 +21,7 @@ trigger CodeRabbit again, so this asks it for a review explicitly.
 
 Reply bodies are public, so they are validated the way commit messages are:
 no attribution lines, no long dashes, no emoji, and no echo of CodeRabbit's
-"Prompt for AI Agents" block. The skill marker is appended here rather than
+agent prompt block. The skill marker is appended here rather than
 drafted, because the next run's idempotency check depends on it.
 
 Nothing here commits or pushes; that is /commit and /pr's job.
@@ -49,13 +49,13 @@ DASH_RE = re.compile("[" + chr(0x2014) + chr(0x2013) + "]")
 EMOJI_RE = re.compile(
     "[" + chr(0x1F300) + "-" + chr(0x1FAFF) + chr(0x2728) + chr(0x2705) + chr(0x274C) + "]"
 )
-AI_PROMPT_RE = re.compile(r"(?i)prompt for ai agents")
+AI_PROMPT_RE = re.compile(r"(?i)prompt (?:for ai agents|to fix (?:all )?issues?)")
 
 REPLY_BLOCKS = (
     (ATTRIBUTION_RE, "contains a Claude attribution line"),
     (DASH_RE, "contains a long dash; use a hyphen, comma, colon, or parentheses"),
     (EMOJI_RE, "contains an emoji; replies are plain technical prose"),
-    (AI_PROMPT_RE, "echoes CodeRabbit's 'Prompt for AI Agents' block"),
+    (AI_PROMPT_RE, "echoes CodeRabbit's agent prompt block"),
 )
 
 # No `gh` subcommand resolves a review thread, so this is the one mutation the
