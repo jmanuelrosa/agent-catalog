@@ -38,7 +38,7 @@ def acquire_setup_lock(venv_base: pathlib.Path, req_hash: str) -> int:
   lock_dir = venv_base / "locks"
   lock_dir.mkdir(parents=True, exist_ok=True)
   setup_lock_file = lock_dir / f"{req_hash}.setup.lock"
-  fd = os.open(setup_lock_file, os.O_CREAT | os.O_WRONLY, 0o600)
+  fd = os.open(setup_lock_file, os.O_CREAT | os.O_WRONLY, 0o666)
   fcntl.flock(fd, fcntl.LOCK_EX)
   return fd
 

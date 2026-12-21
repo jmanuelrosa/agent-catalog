@@ -43,8 +43,7 @@ from typing import Any, Optional
 
 # Strict SQL clause regex to prevent false-positives on plain strings.
 STRICT_SQL_CLAUSE_REGEX = re.compile(
-    r"^(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/"
-    r"|--[^\r\n]*(?![^\r\n])|#[^\r\n]*(?![^\r\n]))*"
+    r"^(?:\s|/\*[\s\S]*?\*/|--[^\r\n]*|#[^\r\n]*)*"
     r"(?:"
     r"SELECT\s+(?:.*?\s+FROM\b|[^;\n]+)|"
     r"INSERT\s+(?:INTO|OVERWRITE)\b|"
@@ -427,7 +426,7 @@ def unwrap_fragment_after_translation(
     # Strip outer placeholder selection wrapper anchor at index 0
     prefix_match = re.search(
         r"^(?:/\*.*?\*/\s*)?select\s+\*\s+from"
-        r"\s+(?:[`\w.-]+\.)?`?__placeholder_table__`?\s+where\s+",
+        r"\s+(?:[`\w.-]+\.)*`?__placeholder_table__`?\s+where\s+",
         clean,
         re.IGNORECASE | re.DOTALL,
     )
