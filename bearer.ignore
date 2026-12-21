@@ -341,7 +341,7 @@
   },
   "69cc4b06bb2a7758e4eb73d8822d74c6_0": {
     "false_positive": true,
-    "comment": "skills/coderabbit/scripts/context.py:106 (python_lang_os_command_injection): Git and gh commands are fixed executable argument vectors; remote values and GraphQL input are data arguments or stdin, not shell source.",
+    "comment": "skills/coderabbit/scripts/context.py:137 (python_lang_os_command_injection): Git and gh commands are fixed executable argument vectors; remote values and GraphQL input are data arguments or stdin, not shell source.",
     "ignored_at": "2026-11-10T12:23:45.044Z"
   },
   "77df0a17655f0be31eeff076317c0338_0": {
