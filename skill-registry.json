@@ -667,7 +667,7 @@
             "ios",
             "swift"
           ],
-          "updated_at": "2026-10-05T18:49:08Z"
+          "updated_at": "2026-12-16T11:07:31Z"
         }
       ]
     },
@@ -889,7 +889,7 @@
             "prompt engineering",
             "claude"
           ],
-          "updated_at": "2026-09-23T18:45:30Z"
+          "updated_at": "2026-12-16T11:07:57Z"
         }
       ]
     },
@@ -1198,7 +1198,7 @@
             "ai",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-deploy",
@@ -1210,7 +1210,7 @@
             "ai",
             "deployment"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-endpoint-management",
@@ -1232,7 +1232,7 @@
             "gcp",
             "ai"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-inference",
@@ -1243,7 +1243,7 @@
             "gcp",
             "ai"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-migrate-from-ai-studio",
@@ -1298,7 +1298,7 @@
             "gcp",
             "ai"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-troubleshooting",
@@ -1321,7 +1321,7 @@
             "gcp",
             "ai"
           ],
-          "updated_at": "2026-11-03T09:35:06Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/agent-platform-tuning-management",
@@ -1354,7 +1354,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/api-gateway-mcp-server",
@@ -1366,7 +1366,7 @@
             "gcp",
             "ai"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/apigee-agent-gateway-governance",
@@ -1376,7 +1376,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/application-design-center-design-deploy",
@@ -1388,7 +1388,7 @@
             "deployment",
             "architecture"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/application-integration-authoring",
@@ -1429,7 +1429,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/assuredworkloads-frameworks-author",
@@ -1449,7 +1449,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/bigquery-ai-ml",
@@ -1495,7 +1495,7 @@
             "gcp",
             "data"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/bigquery-observability",
@@ -1564,7 +1564,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/cloud-build-basics",
@@ -1587,7 +1587,7 @@
             "gcp",
             "database"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/cloud-logging-configuration-basics",
@@ -1621,7 +1621,7 @@
             "observability",
             "performance"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/cloud-logging-query-generation",
@@ -1643,7 +1643,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/cloud-monitoring-list-time-series-request",
@@ -1687,7 +1687,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:15Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/cloud-network-insights",
@@ -1743,7 +1743,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-11-03T09:35:06Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/datalineage-bigquery-asset-impact-analysis",
@@ -1776,7 +1776,7 @@
             "gcp",
             "data"
           ],
-          "updated_at": "2026-11-24T10:12:28Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/detection-engineering-coverage-evaluation",
@@ -1796,7 +1796,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:16Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/developing-genkit-dart",
@@ -2073,7 +2073,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:16Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/gke-app-onboarding",
@@ -2407,7 +2407,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:16Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/google-cloud-filestore-autoscale",
@@ -2429,7 +2429,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:16Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/google-cloud-filestore-nfs-browser",
@@ -2439,7 +2439,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-12-14T05:38:00Z"
+          "updated_at": "2026-12-18T06:08:10Z"
         },
         {
           "upstream_path": "skills/cloud/google-cloud-global-frontend-configuration",
@@ -2642,7 +2642,7 @@
             "gcp",
             "architecture"
           ],
-          "updated_at": "2026-10-28T07:33:17Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/google-cloud-solution-n-tier-serverless-web-app",
@@ -2790,7 +2790,7 @@
             "infrastructure",
             "gcp"
           ],
-          "updated_at": "2026-10-28T07:33:17Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/iam-helper-for-privileged-access-management",
@@ -2813,7 +2813,7 @@
             "gcp",
             "observability"
           ],
-          "updated_at": "2026-10-28T07:33:17Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/managed-airflow-dag-authoring",
@@ -2858,7 +2858,7 @@
             "gcp",
             "data"
           ],
-          "updated_at": "2026-10-28T07:33:17Z"
+          "updated_at": "2026-12-16T11:08:26Z"
         },
         {
           "upstream_path": "skills/cloud/secops-cases",
@@ -2946,7 +2946,7 @@
             "aws",
             "ai"
           ],
-          "updated_at": "2026-10-28T08:22:27Z"
+          "updated_at": "2026-12-16T11:07:37Z"
         },
         {
           "upstream_path": "skills/core-skills/aws-ai-ml",
@@ -2957,7 +2957,7 @@
             "aws",
             "ai"
           ],
-          "updated_at": "2026-10-28T08:22:27Z"
+          "updated_at": "2026-12-16T11:07:37Z"
         },
         {
           "upstream_path": "skills/core-skills/aws-auth",
@@ -3098,7 +3098,7 @@
             "aws",
             "observability"
           ],
-          "updated_at": "2026-10-28T08:22:27Z"
+          "updated_at": "2026-12-16T11:07:37Z"
         },
         {
           "upstream_path": "skills/core-skills/aws-sdk-js-v3-usage",
@@ -3153,7 +3153,7 @@
             "aws",
             "deployment"
           ],
-          "updated_at": "2026-10-28T08:22:27Z"
+          "updated_at": "2026-12-16T11:07:37Z"
         },
         {
           "upstream_path": "skills/core-skills/aws-storage",
@@ -3187,7 +3187,7 @@
             "aws",
             "deployment"
           ],
-          "updated_at": "2026-10-28T08:22:27Z"
+          "updated_at": "2026-12-16T11:07:37Z"
         },
         {
           "upstream_path": "skills/core-skills/signing-in-to-aws",
@@ -3215,7 +3215,7 @@
             "prompt engineering",
             "claude"
           ],
-          "updated_at": "2026-10-30T23:05:04Z"
+          "updated_at": "2026-12-16T11:07:39Z"
         }
       ]
     }
