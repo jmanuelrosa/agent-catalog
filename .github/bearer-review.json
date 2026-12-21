@@ -388,14 +388,14 @@
       ]
     },
     "skills/coderabbit/scripts/apply.py": {
-      "sha256": "bcbcca66d7f053a4057e8a2e1bacc6a46047ec771f9609aeef4ea376f24962e0",
+      "sha256": "a025b973acb423796b13457230aa1cd2508bcaaed0888cda952ee9db18321516",
       "fingerprints": [
         "8b0852b3caf457dec551bef8b03e7ba1_0",
         "ade13812af0efdbcc5d5fc28d4a7bfce_0"
       ]
     },
     "skills/coderabbit/scripts/context.py": {
-      "sha256": "aedae8b8dbee9f6f9bf035ca541160112f112b6ed11622a8f1da59c12d825ce5",
+      "sha256": "fa23e62bc35536bb0ac5233d3aae11ed4ace2a511e5592b32e1acbe251b88bd9",
       "fingerprints": [
         "69cc4b06bb2a7758e4eb73d8822d74c6_0"
       ]
