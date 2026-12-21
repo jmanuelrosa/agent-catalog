@@ -90,7 +90,7 @@ const stages = [
 
 <Docs
   title="Work"
-  description="A file-backed workflow from RFC to merged pull request: thirteen small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
+  description="A file-backed workflow from RFC to merged pull request: fourteen small skills that keep sources, decisions, specs, tickets and review rounds in local files, so any session resumes from disk."
   intro="Long work outlives a session. Every time a conversation is compacted or restarted, the reasons behind a decision go first. The work bundle keeps each step in local files instead: what was read, what you answered and why, what was built, what a review found and how you ruled on it."
 >
   <h2>The idea</h2>
@@ -132,6 +132,7 @@ const stages = [
       <tr><td>Job, specs written before</td><td>Their paths or URLs</td><td><code>/to-specs</code> challenges them</td></tr>
       <tr><td>Job, tickets already in Jira</td><td>The Jira keys</td><td><code>/to-tickets</code> challenges them</td></tr>
       <tr><td>Open source, an issue you will fix</td><td>The issue URL</td><td><code>/to-tickets</code>, <code>/to-subtasks</code></td></tr>
+      <tr><td>An open work missing an existing spec or ticket</td><td>The work id and the artifact links</td><td>The owning skill challenges the import</td></tr>
       <tr><td>A session you are coming back to</td><td>Nothing: run <code>/work-status my-id</code></td><td>Whatever it names as next</td></tr>
       <tr><td>A session that has grown too long</td><td>Nothing: run <code>/to-compact my-id</code>, then <code>/clear</code></td><td><code>/to-compact resume my-id</code></td></tr>
     </tbody>
@@ -139,6 +140,33 @@ const stages = [
   <p>
     <code>/to-review</code> and <code>/to-triage</code> are for your own tickets. Someone else's pull request, an
     open-source one included, is reviewed with <code>/review-pr</code> instead.
+  </p>
+
+  <h2>When a source changes mid-work</h2>
+  <p>
+    A new Slack thread, a revised RFC or a changed ticket goes to <code>/update-work my-id &lt;source&gt;</code>. Pass a
+    link, a Jira key, a path, pasted text, or a <code>SRC</code> id already in the work. Passing the original link again
+    checks it for a newer version.
+  </p>
+  <ol>
+    <li>It saves the source as the next <code>SRC</code> entry. A revised one points at its previous capture, which stays.</li>
+    <li>It states what was added, changed, removed or contradicted, citing the old and new captures.</li>
+    <li>It traces the change through the research, RFC, specs, tickets and subtasks, and proposes one ruling per affected item.</li>
+    <li>You approve the list. Nothing is edited before that, and in-flight work is paused before its scope changes.</li>
+    <li>It logs each ruling, applies the changes from the RFC down to the subtasks, and reports what can continue.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Ruling</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td>Continue</td><td>Nothing changes for these documents or the slices being built</td></tr>
+      <tr><td>Amend now</td><td>An exact change to a section, spec, criterion or subtask, and what to verify again</td></tr>
+      <tr><td>Pause</td><td>Only the slices that would go on against an invalid assumption or an open decision</td></tr>
+      <tr><td>Follow up</td><td>A new ticket under the same work id; a landed ticket is never rewritten</td></tr>
+    </tbody>
+  </table>
+  <p>
+    It writes only in the work directory. When a change needs mirroring to Jira, it offers the exact change instead of
+    making it.
   </p>
 
   <h2>Where the files live</h2>
@@ -182,6 +210,8 @@ const stages = [
       { kind: 'agent', text: '/work-status consent-v2' },
       { kind: 'agent', text: '/to-specs consent-v2' },
       { kind: 'agent', text: '/to-tickets consent-v2' },
+      { kind: 'comment', text: '# a new Slack thread changes the scope' },
+      { kind: 'agent', text: '/update-work consent-v2 <slack thread>' },
       { kind: 'comment', text: '# one ticket' },
       { kind: 'agent', text: '/to-subtasks consent-v2 T-001' },
       { kind: 'agent', text: '/to-build consent-v2 T-001' },
