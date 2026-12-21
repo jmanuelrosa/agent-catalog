@@ -48,7 +48,7 @@ class TestGetTraceProjectIntegration(unittest.TestCase):
       f.write("else\n")
       f.write("  exit 1\n")
       f.write("fi\n")
-    os.chmod(gcloud_mock_path, 0o755)
+    os.chmod(gcloud_mock_path, 0o700)
 
     # Prepend temp dir to PATH so our mock gcloud is found first
     self.env["PATH"] = f"{self.temp_dir}:{self.env.get('PATH', '')}"
@@ -69,7 +69,7 @@ class TestGetTraceProjectIntegration(unittest.TestCase):
     with open(gcloud_mock_path, "w") as f:
       f.write("#!/bin/sh\n")
       f.write('echo "(unset)"\n')
-    os.chmod(gcloud_mock_path, 0o755)
+    os.chmod(gcloud_mock_path, 0o700)
 
     self.env["PATH"] = f"{self.temp_dir}:{self.env.get('PATH', '')}"
     self.env["GOOGLE_APPLICATION_CREDENTIALS"] = "/nonexistent/creds.json"

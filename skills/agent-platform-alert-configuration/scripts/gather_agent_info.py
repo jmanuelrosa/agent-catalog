@@ -100,10 +100,8 @@ def find_agent_via_cais(
               "id": engine_id,
               "display_name": agent_name,
               "location": location,
-              "resource_name": (
-                  full_name.split("//aiplatform.googleapis.com/")[-1]
-                  if "//aiplatform.googleapis.com/" in full_name
-                  else full_name
+              "resource_name": full_name.removeprefix(
+                  "//aiplatform.googleapis.com/"
               ),
           }
         elif asset_type == "run.googleapis.com/Service":
