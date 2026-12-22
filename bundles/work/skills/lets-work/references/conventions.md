@@ -216,6 +216,21 @@ A skill that would ask one (a build blocker, a review item) runs this first, and
 
    An unsettled question goes to the user with what the documents say and their ids, the options, and a recommendation; one that rests on inference says so.
 
+## How to ask
+
+Where a skill links here, each question it puts to the user goes through the harness's question tool, never as prose that waits for a reply: `AskUserQuestion` in Claude Code, `ask_user` in Pi.
+
+- **Option 1 is the recommendation.** Its label ends in `(Recommended)`, and its description gives the reason in one line.
+- **The other options are the real alternatives**, each saying what choosing it does here. Never invent one to fill the list.
+- **No real alternative:** option 2 is `Something else`, for an answer in the user's own words. When they pick it without typing one, ask for the text.
+- **Free text is always open.** Both tools add their own "Other" entry, so do not repeat it beside real alternatives. In Pi, leave `allowFreeform` on.
+- **The question carries its own context**, evidence and source ids included, since text printed before it can be collapsed out of view. Only a document, list or table under approval is printed first, and the question names it.
+- **A round** is every question that can be asked now without waiting for another's answer. `AskUserQuestion` takes up to four per call, so a longer round takes several calls; `ask_user` takes one. Save the answers of each call before the next. This replaces the printed question format of any interview skill loaded alongside, such as `grilling`.
+- **No question tool in the harness:** print the same options as a numbered list, the recommendation as 1 and free text as the last, and wait for the answer.
+
+An option the user picks counts as their own words.
+A dismissed or empty answer is not a yes: write nothing for it and ask again, or stop if the user wants to.
+
 ## Parallel tickets
 
 Every ticket builds in its own worktree and branch, so tickets that do not wait on each other can be built at the same time, one session each.

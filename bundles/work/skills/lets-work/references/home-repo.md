@@ -18,7 +18,7 @@ It authors the home repo's files and nothing else: it never edits, commits in, o
 ## 2. One plan, one approval
 
 Show the plan before writing anything: a table of the repos with the pointer line each gets, the `## Tracker` section, the files to create or extend, and the shared docs proposed for copying.
-Ask the open questions in one numbered round, each with a recommended answer.
+Ask the open questions in one round, as the conventions' [how to ask](conventions.md#how-to-ask) gives it, then ask whether to approve the plan with those answers in it.
 Change nothing until the user approves; apply only what they approved.
 
 ## 3. Apply

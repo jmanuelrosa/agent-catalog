@@ -14,6 +14,7 @@ Keep three things apart throughout: facts with sources, decisions the author mak
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
 Load the `grilling` and `domain-modeling` skills for the interview.
+Every question here follows the conventions' [how to ask](../lets-work/references/conventions.md#how-to-ask).
 
 ## Resume
 
@@ -39,7 +40,7 @@ The user may go on anyway; a gap then becomes a question in the interview.
 
 ## Interview
 
-Use grilling's design tree: settle prerequisite decisions before dependent ones, ask the whole frontier in one numbered round, each question with its evidence, the concrete options and a recommended answer first.
+Use grilling's design tree: settle prerequisite decisions before dependent ones, ask the whole frontier in one round, each question with its evidence, the recommended answer first and the other concrete options after it.
 Look facts up yourself, saving them to `sources.md` and `research.md`; put only decisions to the user.
 
 **Write before the next round.**
@@ -69,7 +70,7 @@ Use domain-modeling throughout: challenge terms against `glossary.md`, sharpen f
 Offer an ADR only when domain-modeling's three conditions hold and the verdict is the author's; draft it in `adr/` in the project's ADR format, noting that reviewers can still overturn it until the RFC is accepted.
 
 If an answer changes a load-bearing premise, go back to research for that premise before asking anything downstream of it.
-The interview ends when the frontier is empty, or every remaining item is a section 8 question with an owner and a recommendation, and the user confirms shared understanding.
+The interview ends when the frontier is empty, or every remaining item is a section 8 question with an owner and a recommendation, and the user confirms shared understanding when asked.
 
 ## Write
 
@@ -86,9 +87,9 @@ Walk the user through the verdicts and section 8 if they want it; log each chang
 
 For reviewer comments (page comments, threads, a refinement meeting, an AI summary of one):
 
-1. **Open a round.** Create `rfc-reviews/R<n>/round.md` (template: `../lets-work/references/templates/round.md`, `kind: external`). Save every comment **verbatim** as an item, including page-level ones and threads whose anchor text an earlier revision deleted. For meeting notes or a summary, list each decision with its quote and confirm the ambiguous ones with the user before saving them.
+1. **Open a round.** Create `rfc-reviews/R<n>/round.md` (template: `../lets-work/references/templates/round.md`, `kind: external`). Save every comment **verbatim** as an item, including page-level ones and threads whose anchor text an earlier revision deleted. For meeting notes or a summary, list each decision with its quote and ask the user about the ambiguous ones before saving them, your reading as option 1.
 2. **Sort each item** in its `Recommended` line: agree and change; reword because it was unclear; source request; pushback that needs the user's decision; acknowledgement only.
-3. **One at a time.** Show each item with its recommendation, take the user's ruling and reason, and write them into the round, with `Ruled by: user`, before showing the next. Pushback is never answered without the user.
+3. **One at a time.** Ask about each item in a call of its own, its recommendation as option 1, take the user's ruling and reason, and write them into the round, with `Ruled by: user`, before showing the next. Pushback is never answered without the user.
 4. **Draft replies** in the item's `Outcome`, in the author's voice: first person, short, humble, saying what changed and in which section. Answer source requests from `sources.md`: quote the ticket, give the code reference, or the meeting timestamp. When the claim was an inference, say so and own it.
 5. **Revise the RFC.** A reversed verdict is rewritten and what it replaced is deleted (never moved to section 6). Answered section 8 items get `Answered (date):` or move to section 3. Log each change in `rfc.log.md` and replace the matching decision-log row. Re-run the checklist and `unslop`.
 6. Set the round to `fixed`.
