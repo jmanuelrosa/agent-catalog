@@ -14,6 +14,8 @@ It authors no work document: it maps, and the owning skill challenges what was m
 The one thing it writes from scratch is the home repo's own setup, the first time.
 
 First read `references/conventions.md` (in this skill's base directory).
+Questions with a choice to make (the root, the home repo's setup, the tracker) follow its [how to ask](references/conventions.md#how-to-ask).
+Requests for material (the work's description, what already exists, a paste) are asked as plain text, since there is nothing to recommend.
 
 ## 1. The work
 

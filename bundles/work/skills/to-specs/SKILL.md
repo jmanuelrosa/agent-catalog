@@ -11,6 +11,7 @@ Many small specs, each a two-minute read, instead of one long one.
 The user is the author; this skill asks, challenges and writes down.
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
+Every question here follows the conventions' [how to ask](../lets-work/references/conventions.md#how-to-ask).
 
 ## Resume
 
@@ -33,7 +34,7 @@ A spec with `status: imported` was brought in by `/lets-work`; it gets a challen
 When `specs/INDEX.md` does not exist or the user wants to reshape it:
 
 1. Propose the list: one line per spec with a title and what it covers. Split by capability or decision area, so that each spec can be read, challenged and changed alone. A spec that needs "and" in its title is two specs.
-2. Let the user add, merge, split, reorder and rename. Log the reshaping in `rfc.log.md` when an RFC exists.
+2. Ask whether to approve the list as shown, with any reshaping you see as the other options, and let the user add, merge, split, reorder and rename. Log the reshaping in `rfc.log.md` when an RFC exists.
 3. Write `specs/INDEX.md` (template: `../lets-work/references/templates/specs-index.md`) with every spec as `draft`, `/to-specs` as its `Next`, and its id linked to the file it will have. Write no spec file yet.
 
 ## One spec at a time
@@ -44,7 +45,7 @@ For the next `draft` spec, or the one the user names:
 2. Challenge it in rounds. Ask about the behaviour, the edges, the failure cases, what it leaves to another spec, and anything in the RFC or the sources that contradicts what the user just said. Each question carries a recommended answer.
 3. **Append every answer to `S-<nn>-<slug>.log.md` before the next round** (template: `../lets-work/references/templates/log.md`).
 4. When no question is left, write `S-<nn>-<slug>.md` (template: `../lets-work/references/templates/spec.md`) from the log alone: scope, behaviour as short statements, one line per decision citing its entry, and open questions for anything undecided.
-5. Show it to the user, apply and log their changes, set its status, update its row in `INDEX.md`, `Next` included.
+5. Show it to the user and ask whether to accept it or change it, apply and log their changes, set its status, update its row in `INDEX.md`, `Next` included.
 6. Stop and ask before starting the next spec. One spec per sitting is a normal outcome.
 
 ## Rules

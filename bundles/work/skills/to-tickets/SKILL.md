@@ -11,6 +11,7 @@ Tickets are local files.
 In a work whose `tracker` is Jira, each one is also created there once the user has approved it; otherwise whether they reach a board is the user's own, separate step.
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
+Every question here follows the conventions' [how to ask](../lets-work/references/conventions.md#how-to-ask).
 
 ## Resume
 
@@ -38,7 +39,7 @@ A ticket with `status: imported` was brought in by `/lets-work` from Jira or an 
 3. **Show the shape** beside the list: the waves as the conventions define them, the critical path (the longest `blocked-by` chain), the widest wave, and any overlap left.
 4. Check coverage both ways and show it: every behaviour statement of the specs in scope lands in a ticket, and every ticket traces to a spec or to an explicit user request.
    Every `product-gap` entry of `rfc.log.md` lands in a ticket too, as an open acceptance-criteria question carrying the RFC's recommendation, for the product side to answer.
-5. Let the user reshape the list. Create nothing until they approve it. With a tracker, say beside the list that each ticket will also be created in Jira, in which project and under which epic, once they have seen it.
+5. Ask whether to approve the list as shown, with any reshaping you see as the other options, and let the user reshape it. Create nothing until they approve it. With a tracker, say beside the list that each ticket will also be created in Jira, in which project and under which epic, once they have seen it.
 6. On approval, write `tickets/INDEX.md` from `../lets-work/references/templates/tickets-index.md` with one row per approved ticket (its id linked to the `ticket.md` it will have, a title of about six words, its type, priority, `blocked-by` and linked spec ids, `🟣 ready` or `🔴 blocked` as the conventions give it, its `Next` cell, empty times), added below the existing rows when the index exists.
    Then write the `Next` cell of each spec those tickets were cut from in `specs/INDEX.md`: the new ticket ids, linked as the conventions give them, added to any already there, one line at a time.
 
@@ -52,7 +53,7 @@ For each approved ticket, create `tickets/T-<nnn>-<slug>/ticket.md` from `../let
 - **Out of scope** names the neighbouring work this ticket leaves alone.
 - **`touches` and `provides`** come from the approved list. A correction made while writing the ticket is shown to the user, since it can change the waves.
 
-Show each ticket to the user before moving to the next.
+Show each ticket to the user and ask whether to accept it or change it before moving to the next.
 Log their corrections and any decision made on the way in `ticket.log.md`, and update the ticket's row in `tickets/INDEX.md` when one of its fields changed.
 
 ## Mirror to Jira
@@ -71,7 +72,7 @@ Reject a criterion, and say why, when:
 - it restates the description instead of naming a check;
 - it cannot fail.
 
-Propose a rewrite that passes the bar; the user decides.
+Propose a rewrite that passes the bar and ask, with the rewrite as option 1; the user decides.
 A ticket with a rejected criterion stays out of `todo` until it is fixed.
 
 ## Finish

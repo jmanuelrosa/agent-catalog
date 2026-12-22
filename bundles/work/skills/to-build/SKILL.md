@@ -11,6 +11,7 @@ Runs the plan that `/to-subtasks` wrote and the user approved.
 It orchestrates and decides per subtask who writes the code: a seat when the subtask needs one, otherwise this session.
 
 First read `../lets-work/references/conventions.md` (sibling of this skill's base directory).
+Every question here follows the conventions' [how to ask](../lets-work/references/conventions.md#how-to-ask).
 
 ## Preflight
 
@@ -76,7 +77,7 @@ A failed call never stops a subtask.
 2. **Settled.** Log it in `ticket.log.md` with the answer quoted and its id, re-dispatch the seat with it, and continue.
 3. **Not settled**, including every decision the conventions keep for the user and a subtask that needs a file it does not own. Set the subtask `blocked` in the table and fill its `Blocked` field: the question, what the documents say with their ids, the options, and the one you recommend with its reason drawn from the ticket's criteria, the specs and the sources. Every blocker carries a recommendation; one that rests on inference says so.
 4. **Keep going.** Run every subtask that does not depend on a blocked one.
-5. **Ask once.** When nothing runnable is left, put every blocked subtask to the user in one numbered round, each with its recommendation, and send a push notification first when the harness offers one. Log each answer in `ticket.log.md` before running its subtask, then continue the run.
+5. **Ask once.** When nothing runnable is left, put every blocked subtask to the user in one round, one question each with its recommendation as option 1, and send a push notification first when the harness offers one. Log each answer in `ticket.log.md` before running its subtask, then continue the run.
 
 ## Check the criteria
 
