@@ -16,6 +16,7 @@ Here every step is saved as it happens: the sources that were read, each questio
 | `/lets-work` | starting a work or importing an artifact it does not have yet | what you already have (Notion, Jira, issues, files) | `work.md`, imported documents |
 | `/update-work` | a new or revised source might change work under way | the source delta, current decisions and downstream artifacts | `sources.md`, approved local amendments and follow-up tickets |
 | `/work-status` | you come back, or want to know what is next | frontmatter of every document | nothing |
+| `/ask-work` | someone asks you about the work, in Slack, Notion or anywhere else | the question, then the decisions, documents and sources that bear on it | nothing: prints a reply to paste and notes for you |
 | `/to-compact` | the session is getting heavy: save, `/clear`, then `resume` | the conversation, the scope's frontmatter | `compact.md` beside the ticket or the work |
 | `/to-research` | first, to find out what is true before deciding (a spike) | the sources you point at | `sources.md`, `research.md` |
 | `/to-rfc` | the problem needs shaping, or reviewers commented on the RFC | `research.md`, `sources.md` | `rfc.md`, `rfc.log.md`, `rfc-reviews/R<n>/` |
@@ -89,6 +90,14 @@ Pass the new Slack thread, the link or path of the revised RFC, or a `SRC` id al
 Pass the original link again to check for a newer version; the old capture stays in `sources.md`.
 The skill shows what can continue, what should pause or change now, and what can become a follow-up ticket under the same work ID.
 It writes only approved local amendments or follow-ups, without rewriting landed tickets.
+
+## When someone asks about the work
+
+Run `/ask-work <work-id> <question or link>` in Claude Code, or `/skill:ask-work <work-id> <question or link>` in Pi.
+It answers from the work's own record and prints two parts: a plain-language reply ready to paste, and notes for you with the source of each claim and what to check before sending.
+The reply gives the reasoning and sourced numbers, without implementation details or internal ids.
+What is only proposed is worded that way, and what the record does not say is reported as missing, never estimated.
+It works on archived works too, saves nothing and never posts.
 
 ## Where the files live
 

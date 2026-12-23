@@ -1,6 +1,6 @@
 {
   "name": "work",
-  "description": "A file-backed workflow from RFC to merged PR: sources, RFC, atomic specs, tickets, subtasks, mid-work source updates, build, review rounds and triage, each a small skill that reads and writes a local work directory so any session resumes from disk, with tickets and subtasks mirrored to Jira where a project uses it. Not for: committing, pushing or publishing (ship, commit, pr), or reviewing someone else's PR.",
+  "description": "A file-backed workflow from RFC to merged PR: sources, RFC, atomic specs, tickets, subtasks, mid-work source updates, plain-language answers to questions about the work, build, review rounds and triage, each a small skill that reads and writes a local work directory so any session resumes from disk, with tickets and subtasks mirrored to Jira where a project uses it. Not for: committing, pushing or publishing (ship, commit, pr), or reviewing someone else's PR.",
   "version": "0.1.0",
   "author": {
     "name": "Jose Manuel Rosa",
