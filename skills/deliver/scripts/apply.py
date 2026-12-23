@@ -132,6 +132,9 @@ def validate_commits(commits):
             fail(f"commit {i}: header exceeds {HEADER_MAX} chars: {header!r}", EXIT_BLOCKED)
         check_text(f"commit {i} message", message)
         for path in files:
+            for parent in reversed(Path(path).parents):
+                if parent.is_symlink():
+                    fail(f"commit {i}: {path} is below symlink {parent}; Git cannot stage its contents", EXIT_BLOCKED)
             if not is_deletion(path):
                 check_path(f"commit {i}", path)
 

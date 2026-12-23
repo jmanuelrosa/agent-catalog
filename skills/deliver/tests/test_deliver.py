@@ -212,6 +212,19 @@ def test_context_reports_unpushed_commits_and_a_dirty_tree(stubs, repo):
     assert found["WORKTREE"] == "dirty"
 
 
+def test_context_labels_symlinks_without_previewing_their_targets(stubs, repo, tmp_path):
+    write(tmp_path, "external/SKILL.md", "linked target contents\n")
+    (repo / "ask-work").symlink_to(tmp_path / "external", target_is_directory=True)
+    (repo / "linked.md").symlink_to(tmp_path / "external/SKILL.md")
+
+    report = gather(stubs, repo)
+
+    assert report.returncode == 0, report.stderr
+    for path in ("ask-work", "linked.md"):
+        assert f"--- {path}\n[symlink;" in report.stdout
+    assert "linked target contents" not in report.stdout
+
+
 def test_context_splits_pushed_from_unpushed_commits(stubs, repo):
     git_out(repo, "switch", "-q", "-c", "fix/banner")
     write(repo, "a.ts")
@@ -435,6 +448,41 @@ def test_a_typographic_dash_in_a_message_is_refused_before_any_commit(stubs, rep
 
     assert execute(stubs, repo, plan).returncode == apply_deliver.EXIT_BLOCKED
     assert head(repo) == before
+
+
+def test_a_path_under_a_symlink_in_the_second_commit_is_refused_before_any_changes(stubs, repo, tmp_path):
+    write(repo, "settings.ts")
+    write(tmp_path, "catalog/ask-work/SKILL.md")
+    skills = repo / ".agents/skills"
+    skills.mkdir(parents=True)
+    (skills / "ask-work").symlink_to(tmp_path / "catalog/ask-work", target_is_directory=True)
+    before = head(repo)
+    plan = plan_file(tmp_path, {"action": "create", "name": "fix/settings"}, [
+        {"files": ["settings.ts"], "message": "fix: settings"},
+        {"files": [".agents/skills/ask-work/SKILL.md"], "message": "docs: add skill"},
+    ])
+
+    result = execute(stubs, repo, plan)
+
+    assert result.returncode == apply_deliver.EXIT_BLOCKED
+    assert "commit 2:" in result.stderr and ".agents/skills/ask-work" in result.stderr
+    assert head(repo) == before
+    assert git_out(repo, "branch", "--show-current") == "main"
+    assert git_out(repo, "diff", "--cached", "--name-only") == ""
+    assert pushes(stubs) == [] and created(stubs) == []
+
+
+def test_an_explicit_repo_symlink_is_committed_as_a_link(stubs, repo, tmp_path):
+    (repo / "README-link.md").symlink_to("README.md")
+    plan = plan_file(tmp_path, {"action": "create", "name": "docs/readme-link"}, [
+        {"files": ["README-link.md"], "message": "docs: link the readme"},
+    ])
+
+    result = execute(stubs, repo, plan)
+
+    assert result.returncode == apply_deliver.EXIT_OK, result.stderr
+    assert git_out(repo, "ls-tree", "HEAD", "README-link.md").startswith("120000 blob ")
+    assert git_out(repo, "show", "HEAD:README-link.md") == "README.md"
 
 
 def test_an_attribution_line_in_the_body_is_refused(stubs, repo, tmp_path):

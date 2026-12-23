@@ -414,6 +414,9 @@ def untracked_previews(cap):
     for path in git("ls-files", "--others", "--exclude-standard").splitlines():
         out.append(f"--- {path}")
         file = Path(path)
+        if file.is_symlink():
+            out.append("[symlink; Git tracks the link, not its target]")
+            continue
         if not file.is_file():
             out.append("[directory or non-regular file]")
             continue
