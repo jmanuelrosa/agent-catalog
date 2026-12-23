@@ -19,8 +19,8 @@ empty when the branch already holds the work. `pr.repo` is GitLab only and pins
 the account when one server backs several. File paths are relative to the
 repository root.
 
-`--from push` resumes after the commits landed; `--from pr` resumes after a
-push the caller ran by hand. Before pushing, a branch that conflicts with the
+`--from push` resumes after the commits landed; `--from pr` resumes only when
+origin has the current branch tip. Before pushing, a branch that conflicts with the
 base gets the base merged in without a commit and the run exits with
 EXIT_CONFLICT, leaving the conflicts in the tree for the caller to resolve and
 `git add`; `--from push` then refuses while any conflict or marker remains,
@@ -41,7 +41,6 @@ import importlib.util
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -319,12 +318,18 @@ def changed_files(base_ref, *flags):
     return [path for path in proc.stdout.split("\0") if path] if proc.returncode == 0 else []
 
 
-def push_argv(host, branch):
-    """The push, with GitHub forced onto HTTPS and the gh credential helper."""
-    if host != "gh":
-        return ["git", "push", "-u", "origin", branch]
-    remote = git("remote", "get-url", "origin").stdout.strip()
-    return ["git", *CONTEXT.github_https(remote, "pushInsteadOf"), "push", "-u", "origin", branch]
+def verify_remote_head(host, remote, branch):
+    options = CONTEXT.github_https(remote) if host == "gh" else []
+    if options is None:
+        fail("cannot verify the HTTPS address of origin", EXIT_BLOCKED)
+    ref = f"refs/heads/{branch}"
+    result = git(*options, "ls-remote", "--exit-code", "--refs", "origin", ref)
+    head = git("rev-parse", "HEAD").stdout.strip()
+    if result.returncode or result.stdout.strip() != f"{head}\t{ref}":
+        fail(
+            f"cannot verify that origin has the current tip of {branch}; push it before resuming the PR",
+            EXIT_PUSH_FAILED,
+        )
 
 
 def existing_pr(host, branch, repo):
@@ -418,9 +423,13 @@ def main():
     plan = load_plan(args.plan)
     os.chdir(toplevel)
 
-    host = CONTEXT.detect_host(git("remote", "get-url", "origin").stdout)
+    remote = git("remote", "get-url", "origin").stdout.strip()
+    host = CONTEXT.detect_host(remote)
     if not host:
         fail("origin is neither GitHub nor GitLab", EXIT_USAGE)
+    push_options = CONTEXT.github_https(remote, push=True) if host == "gh" and args.stage != "pr" else []
+    if push_options is None:
+        fail("cannot verify that the push uses HTTPS and targets the same GitHub repo as origin", EXIT_BLOCKED)
     base = plan["pr"]["base"]
     base_ref = CONTEXT.resolve_ref(base)
     if not base_ref:
@@ -490,19 +499,18 @@ def main():
                 "  Resolve and git add them, then rerun with --from push, or give up with git merge --abort.",
                 EXIT_CONFLICT,
             )
-        push = push_argv(host, branch)
-        pushed = run(push)
+        pushed = git(*push_options, "push", "-u", "origin", branch)
         if pushed.returncode != 0:
             print(pushed.stdout, end="")
             print(pushed.stderr, end="", file=sys.stderr)
             fail(
-                "push failed. Fix the cause, and never retry with --no-verify. When the cause\n"
-                "  is auth or a pre-push hook that needs the network, run the push yourself as\n"
-                "  a top-level command so it leaves the sandbox, then rerun with --from pr:\n"
-                f"    {shlex.join(push)}",
+                "push failed. Fix the cause and rerun from this worktree with --from push, or push\n"
+                "  from your own terminal and rerun with --from pr. Never retry with --no-verify.",
                 EXIT_PUSH_FAILED,
             )
         print(f"Pushed {branch} to origin")
+    else:
+        verify_remote_head(host, remote, branch)
 
     open_pr = existing_pr(host, branch, repo)
     if open_pr:

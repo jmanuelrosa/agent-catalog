@@ -8,7 +8,6 @@ allowed-tools:
   - Bash(python3 *skills/deliver/scripts/context.py*)
   - Bash(python3 *skills/deliver/scripts/apply.py *)
   - Bash(python3 *skills/diagram/scripts/diagrams.py scan*)
-  - Bash(git push *)
   - Bash(git diff *)
   - Bash(git log *)
   - Bash(git status *)
@@ -117,12 +116,12 @@ Prose that changes something (another base, another split, leave a file out) is 
 
    `action` is `keep`, `create`, `create-from-base` or `rename`; `commits` is empty when the branch already holds the work; paths are relative to the repo root; `pr.repo` is GitLab only (`"gitlab.com-work/group/project"`).
    For `Go, staged only`, copy `STAGED_SNAPSHOT` from the context read before approval into the top-level `staged_snapshot` field. List all staged paths explicitly, including both paths of a rename. If the snapshot changed, stop and get fresh approval.
-   Then run `python3 ~/.claude/skills/deliver/scripts/apply.py <plan path>`. It validates everything before the first write, switches or renames the branch, commits each entry in order, pushes with `-u`, then opens the PR/MR self-assigned to `@me`, or reuses the open one for the branch, and prints `Created: <url>` or `Updated: <url>`.
+   Then run `python3 ~/.claude/skills/deliver/scripts/apply.py <plan path>` from the approved worktree. It checks that GitHub pushes will reach the same repository over HTTPS before making local changes, switches or renames the branch, commits each entry in order, pushes with `-u`, then opens the PR/MR self-assigned to `@me`, or reuses the open one for the branch, and prints `Created: <url>` or `Updated: <url>`.
 
    When it fails, recover without asking as long as the approved scope (files, branch, base) stays the same:
    - A plan the validator rejects (a dash, an overlong header, a stray staged path) → fix the plan and rerun.
-   - A push failing on auth or a pre-push hook that needs the network → it prints the standalone `git …` push. Run it verbatim as its own call, never chained, then rerun `apply.py <plan> --from pr`.
-   - Commits landed but a later step failed → rerun with `--from push` or `--from pr`, never from the start.
+   - A push failing on auth or a pre-push hook that needs the network → report the actual failure. Once the cause is fixed, rerun with `--from push` from the same worktree. If the user pushes from their own terminal instead, use `--from pr` only after they confirm the push succeeded. Do not retry with a different remote or ad hoc Git configuration overrides.
+   - Commits landed but a later step failed → never rerun from the start. Use `--from push` if the push did not succeed, or `--from pr` if it did. `--from pr` verifies that the remote branch points to the current commit before opening or updating a PR/MR.
    - A pre-commit or pre-push hook failing on the code itself (lint, types, tests) → surface the full output and stop: fixing the code is a new task. Never `--no-verify`, never `--amend`.
    - A conflict with the base (exit 6): `apply.py` checks the branch against the base with `git merge-tree` before pushing, and on a conflict merges the base in without committing, keeps the commits and lists the conflicting paths. Resolve it without asking, since a PR that opens conflicting is not shipped. Spawn one `general-purpose` agent for it rather than resolving yourself, because this skill runs on a small model and a merge needs judgment (where the harness has no subagent tool, resolve it yourself by the same reference). Give it the repo root, the base ref, the paths, and the absolute path of `references/resolve-conflicts.md` beside this file, and ask it to report `resolved` or the files it escalated.
      On `resolved`, rerun `apply.py <plan> --from push`: it refuses while a conflict or marker remains, commits the merge with git's own message and pushes. Another exit 6 means the resolution is incomplete: send it back to the same agent once, then treat it as an escalation.

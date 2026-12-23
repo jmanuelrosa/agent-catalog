@@ -163,24 +163,36 @@ def upstream():
     return git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
 
 
-def github_https(remote, key):
-    """`-c` options that route a GitHub remote over HTTPS with the gh credential helper.
-
-    This machine rewrites GitHub remotes to SSH globally and no session here can
-    read ~/.ssh, so the rewrite is flipped back for one command only, and the
-    helper chain is reset first so nothing is left in .git/config or ~/.gitconfig.
-    """
-    name, _ = parse_remote(remote)
-    return [
-        "-c", f"url.https://{name}/.{key}=git@{name}:",
+def github_https(remote, *, push=False):
+    """Command-local HTTPS options, only if origin still resolves to the same repo."""
+    name, project = parse_remote(remote)
+    raw = git("config", "--get-all", "remote.origin.url").splitlines()
+    if not name or not project or len(raw) != 1:
+        return None
+    web_urls = (urlsplit(url) for url in (raw[0], remote) if url.startswith(("http://", "https://")))
+    if any(url.username is not None or url.query or url.fragment for url in web_urls):
+        return None
+    lookup = ["remote", "get-url", *(["--push"] if push else []), "--all", "origin"]
+    if push:
+        destinations = git(*lookup).splitlines()
+        if len(destinations) != 1 or parse_remote(destinations[0]) != (name, project):
+            return None
+    target = remote if remote.startswith("https://") else f"https://{name}/{project}.git"
+    key = "pushInsteadOf" if push else "insteadOf"
+    # Git matches rewrites against the stored URL, not the result of a prior rewrite.
+    options = [
+        "-c", f"url.{target}.{key}={raw[0]}",
         "-c", "credential.helper=",
         "-c", "credential.helper=!gh auth git-credential",
     ]
+    return options if git(*options, *lookup) == target else None
 
 
 def fetch(host, remote, refs):
     """Refresh the remote copies of `refs`; the base moves under a long session."""
-    options = github_https(remote, "insteadOf") if host == "gh" else []
+    options = github_https(remote) if host == "gh" else []
+    if options is None:
+        return "stale (cannot verify the HTTPS address of origin)"
     proc = run(["git", *options, "fetch", "--quiet", "--no-tags", "origin", *refs])
     if proc.returncode == 0:
         return "yes"
