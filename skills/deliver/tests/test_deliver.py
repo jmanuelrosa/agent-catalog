@@ -52,6 +52,12 @@ if "push" in argv:
     with open(os.environ["DELIVER_STUB_LOG"], "a") as log:
         log.write(json.dumps(["git"] + argv) + "\\n")
     sys.exit(int(os.environ.get("DELIVER_STUB_PUSH_CODE", "0")))
+if "ls-remote" in argv:
+    sha = os.environ.get("DELIVER_STUB_REMOTE_HEAD")
+    if not sha:
+        sys.exit(2)
+    print(sha + "\\t" + argv[-1])
+    sys.exit(0)
 os.execv(os.environ["DELIVER_REAL_GIT"], [os.environ["DELIVER_REAL_GIT"]] + argv)
 '''
 
@@ -91,8 +97,10 @@ def subjects(project, count):
 
 
 @pytest.fixture
-def repo(tmp_path):
+def repo(tmp_path, monkeypatch):
     """A repo on `main` with a GitHub origin and no server behind it."""
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     project = tmp_path / "project"
     project.mkdir()
     git_out(project, "init", "-q", "-b", "main")
@@ -202,6 +210,19 @@ def test_context_reports_unpushed_commits_and_a_dirty_tree(stubs, repo):
     assert found["UNPUSHED_COMMITS"] == "1"
     assert found["PUSHED_COMMITS"] == "0"
     assert found["WORKTREE"] == "dirty"
+
+
+def test_context_labels_symlinks_without_previewing_their_targets(stubs, repo, tmp_path):
+    write(tmp_path, "external/SKILL.md", "linked target contents\n")
+    (repo / "ask-work").symlink_to(tmp_path / "external", target_is_directory=True)
+    (repo / "linked.md").symlink_to(tmp_path / "external/SKILL.md")
+
+    report = gather(stubs, repo)
+
+    assert report.returncode == 0, report.stderr
+    for path in ("ask-work", "linked.md"):
+        assert f"--- {path}\n[symlink;" in report.stdout
+    assert "linked target contents" not in report.stdout
 
 
 def test_context_splits_pushed_from_unpushed_commits(stubs, repo):
@@ -429,6 +450,41 @@ def test_a_typographic_dash_in_a_message_is_refused_before_any_commit(stubs, rep
     assert head(repo) == before
 
 
+def test_a_path_under_a_symlink_in_the_second_commit_is_refused_before_any_changes(stubs, repo, tmp_path):
+    write(repo, "settings.ts")
+    write(tmp_path, "catalog/ask-work/SKILL.md")
+    skills = repo / ".agents/skills"
+    skills.mkdir(parents=True)
+    (skills / "ask-work").symlink_to(tmp_path / "catalog/ask-work", target_is_directory=True)
+    before = head(repo)
+    plan = plan_file(tmp_path, {"action": "create", "name": "fix/settings"}, [
+        {"files": ["settings.ts"], "message": "fix: settings"},
+        {"files": [".agents/skills/ask-work/SKILL.md"], "message": "docs: add skill"},
+    ])
+
+    result = execute(stubs, repo, plan)
+
+    assert result.returncode == apply_deliver.EXIT_BLOCKED
+    assert "commit 2:" in result.stderr and ".agents/skills/ask-work" in result.stderr
+    assert head(repo) == before
+    assert git_out(repo, "branch", "--show-current") == "main"
+    assert git_out(repo, "diff", "--cached", "--name-only") == ""
+    assert pushes(stubs) == [] and created(stubs) == []
+
+
+def test_an_explicit_repo_symlink_is_committed_as_a_link(stubs, repo, tmp_path):
+    (repo / "README-link.md").symlink_to("README.md")
+    plan = plan_file(tmp_path, {"action": "create", "name": "docs/readme-link"}, [
+        {"files": ["README-link.md"], "message": "docs: link the readme"},
+    ])
+
+    result = execute(stubs, repo, plan)
+
+    assert result.returncode == apply_deliver.EXIT_OK, result.stderr
+    assert git_out(repo, "ls-tree", "HEAD", "README-link.md").startswith("120000 blob ")
+    assert git_out(repo, "show", "HEAD:README-link.md") == "README.md"
+
+
 def test_an_attribution_line_in_the_body_is_refused(stubs, repo, tmp_path):
     git_out(repo, "switch", "-q", "-c", "fix/a")
     write(repo, "a.ts")
@@ -504,11 +560,63 @@ def test_a_failed_push_keeps_the_commits_and_never_opens_a_pr(stubs, repo, tmp_p
     assert subjects(repo, 1) == ["fix: a"]
     assert created(stubs) == []
 
-    resumed = execute(stubs, repo, plan, "--from", "pr")
+    for remote_head in (None, git_out(repo, "rev-parse", "main")):
+        env = {"DELIVER_STUB_REMOTE_HEAD": remote_head} if remote_head else {}
+        premature = execute(stubs, repo, plan, "--from", "pr", env=env)
+        assert premature.returncode == apply_deliver.EXIT_PUSH_FAILED
+        assert created(stubs) == []
+
+    resumed = execute(stubs, repo, plan, "--from", "pr", env={"DELIVER_STUB_REMOTE_HEAD": head(repo)})
 
     assert resumed.returncode == apply_deliver.EXIT_OK, resumed.stderr
     assert subjects(repo, 2) == ["fix: a", "chore: init"]
     assert len(pushes(stubs)) == 1 and len(created(stubs)) == 1
+
+
+def test_github_https_origin_rewritten_to_ssh_is_fetched_and_pushed_over_https(stubs, repo, tmp_path):
+    https = "https://github.com/owner/project.git"
+    git_out(repo, "config", "remote.origin.url", https)
+    git_out(repo, "config", "--global", "url.git@github.com:.insteadOf", "https://github.com/")
+    assert git_out(repo, "remote", "get-url", "--push", "origin") == "git@github.com:owner/project.git"
+    git_out(repo, "switch", "-q", "-c", "fix/a")
+    write(repo, "a.ts")
+    plan = plan_file(tmp_path, {"action": "keep"}, [{"files": ["a.ts"], "message": "fix: a"}])
+
+    result = execute(stubs, repo, plan)
+    assert result.returncode == apply_deliver.EXIT_OK, result.stderr
+    push, = pushes(stubs)
+    assert git_out(repo, *push[1:push.index("push")], "remote", "get-url", "--push", "origin") == https
+
+    assert gather(stubs, repo).returncode == 0
+    fetch, = fetches(stubs)
+    assert git_out(repo, *fetch[1:fetch.index("fetch")], "remote", "get-url", "origin") == https
+
+
+@pytest.mark.parametrize("push_url", ["https://github.com/owner/other.git", "git@github.com:owner/project.git"])
+def test_an_unverified_https_push_is_refused_before_committing(stubs, repo, tmp_path, push_url):
+    git_out(repo, "config", "remote.origin.pushurl", push_url)
+    git_out(repo, "switch", "-q", "-c", "fix/a")
+    write(repo, "a.ts")
+    before = head(repo)
+    plan = plan_file(tmp_path, {"action": "keep"}, [{"files": ["a.ts"], "message": "fix: a"}])
+
+    assert execute(stubs, repo, plan).returncode == apply_deliver.EXIT_BLOCKED
+    assert head(repo) == before
+    assert pushes(stubs) == [] and created(stubs) == []
+
+
+def test_https_origin_with_userinfo_is_refused_before_committing(stubs, repo, tmp_path):
+    git_out(repo, "config", "remote.origin.url", "https://test-credential@github.com/owner/project.git")
+    git_out(repo, "switch", "-q", "-c", "fix/a")
+    write(repo, "a.ts")
+    before = head(repo)
+    plan = plan_file(tmp_path, {"action": "keep"}, [{"files": ["a.ts"], "message": "fix: a"}])
+
+    result = execute(stubs, repo, plan)
+    assert result.returncode == apply_deliver.EXIT_BLOCKED
+    assert "test-credential" not in result.stderr
+    assert head(repo) == before
+    assert pushes(stubs) == []
 
 
 def test_a_refused_create_is_a_named_failure(stubs, repo, tmp_path):

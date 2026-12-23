@@ -8,7 +8,6 @@ allowed-tools:
   - Bash(python3 *skills/deliver/scripts/context.py*)
   - Bash(python3 *skills/deliver/scripts/apply.py *)
   - Bash(python3 *skills/diagram/scripts/diagrams.py scan*)
-  - Bash(git push *)
   - Bash(git diff *)
   - Bash(git log *)
   - Bash(git status *)
@@ -52,6 +51,7 @@ Prose that changes something (another base, another split, leave a file out) is 
    On a branch whose open PR targets another feature branch (a stacked child), `BASE` already follows that PR's base unless a base argument overrides it.
    Then the unpushed and pushed commit lists, the porcelain status, staged and unstaged stats and diffs (noisy paths excluded, capped per file and in total, with the files past the total named as omitted), untracked previews, recent subjects, and the PR/MR template.
    Excluded, capped or omitted files still show in the stats: ship them with the concern they belong to, and only run `git diff -- <path>` when one genuinely matters.
+   If Git lists a symlink, treat it as one entry. Do not follow it or put any paths beneath it in the plan: Git tracks the link itself, not the target's contents.
 
    Stop with a one-line reason when `WORKTREE=clean` and `UNPUSHED_COMMITS=0` and `PUSHED_COMMITS=0`: there is nothing to ship.
 
@@ -80,7 +80,7 @@ Prose that changes something (another base, another split, leave a file out) is 
    The PR title is derived from the final branch name by `apply.py`, so the branch name is the title's wording: pick it accordingly.
 
 3. **Draft the commits and the description.**
-   - **Candidates**: every change in the status (staged, unstaged and untracked), except cleartext secrets (`.env`, `*.pem`, `*-key.json`, `credentials*`) and `.claude/tasks/`, which are left out and listed. Vault-encrypted files are fine.
+   - **Candidates**: every change in the status (staged, unstaged and untracked), except cleartext secrets (`.env`, `*.pem`, `*-key.json`, `credentials*`), `.claude/tasks/`, and machine-local links such as Kura-installed skills, which are left out and listed. Vault-encrypted files are fine.
    - **Concerns**: cluster files by intent, not directory. Separate a fix from an unrelated config tweak, a feature from a dep bump, a refactor from a doc update; keep a feature spanning ten files, a repo-wide rename, or a fix and its test together. Don't force a split on a cohesive diff. Order so each commit leaves the build green: config and deps first, features and fixes next, cosmetic cleanup last. `apply.py` stages whole files, so a file mixing concerns goes with its dominant one.
    - **Header**: `<type>(<scope>): <subject>`, at most 100 chars, imperative, lower-case start, no trailing period. Types: `feat | fix | chore | docs | refactor | test | perf | ci | build | style | revert` (`@commitlint/config-conventional`). Scope from the touched area (monorepo package, top-level directory, role name, feature area); omit it only when the change is genuinely repo-wide.
    - **Body**: only when the *why* isn't obvious from the subject. Short `-` bullets, no prose paragraphs.
@@ -117,12 +117,12 @@ Prose that changes something (another base, another split, leave a file out) is 
 
    `action` is `keep`, `create`, `create-from-base` or `rename`; `commits` is empty when the branch already holds the work; paths are relative to the repo root; `pr.repo` is GitLab only (`"gitlab.com-work/group/project"`).
    For `Go, staged only`, copy `STAGED_SNAPSHOT` from the context read before approval into the top-level `staged_snapshot` field. List all staged paths explicitly, including both paths of a rename. If the snapshot changed, stop and get fresh approval.
-   Then run `python3 ~/.claude/skills/deliver/scripts/apply.py <plan path>`. It validates everything before the first write, switches or renames the branch, commits each entry in order, pushes with `-u`, then opens the PR/MR self-assigned to `@me`, or reuses the open one for the branch, and prints `Created: <url>` or `Updated: <url>`.
+   Then run `python3 ~/.claude/skills/deliver/scripts/apply.py <plan path>` from the approved worktree. It checks that GitHub pushes will reach the same repository over HTTPS before making local changes, switches or renames the branch, commits each entry in order, pushes with `-u`, then opens the PR/MR self-assigned to `@me`, or reuses the open one for the branch, and prints `Created: <url>` or `Updated: <url>`.
 
    When it fails, recover without asking as long as the approved scope (files, branch, base) stays the same:
-   - A plan the validator rejects (a dash, an overlong header, a stray staged path) → fix the plan and rerun.
-   - A push failing on auth or a pre-push hook that needs the network → it prints the standalone `git …` push. Run it verbatim as its own call, never chained, then rerun `apply.py <plan> --from pr`.
-   - Commits landed but a later step failed → rerun with `--from push` or `--from pr`, never from the start.
+   - A plan the validator rejects (a dash, an overlong header, a stray staged path) → fix the plan and rerun. If a planned file lies below a symlink, stop before committing and revise the scope with the user rather than substituting the link or copying its target.
+   - A push failing on auth or a pre-push hook that needs the network → report the actual failure. Once the cause is fixed, rerun with `--from push` from the same worktree. If the user pushes from their own terminal instead, use `--from pr` only after they confirm the push succeeded. Do not retry with a different remote or ad hoc Git configuration overrides.
+   - Commits landed but a later step failed → never rerun from the start. Use `--from push` if the push did not succeed, or `--from pr` if it did. `--from pr` verifies that the remote branch points to the current commit before opening or updating a PR/MR.
    - A pre-commit or pre-push hook failing on the code itself (lint, types, tests) → surface the full output and stop: fixing the code is a new task. Never `--no-verify`, never `--amend`.
    - A conflict with the base (exit 6): `apply.py` checks the branch against the base with `git merge-tree` before pushing, and on a conflict merges the base in without committing, keeps the commits and lists the conflicting paths. Resolve it without asking, since a PR that opens conflicting is not shipped. Spawn one `general-purpose` agent for it rather than resolving yourself, because this skill runs on a small model and a merge needs judgment (where the harness has no subagent tool, resolve it yourself by the same reference). Give it the repo root, the base ref, the paths, and the absolute path of `references/resolve-conflicts.md` beside this file, and ask it to report `resolved` or the files it escalated.
      On `resolved`, rerun `apply.py <plan> --from push`: it refuses while a conflict or marker remains, commits the merge with git's own message and pushes. Another exit 6 means the resolution is incomplete: send it back to the same agent once, then treat it as an escalation.
