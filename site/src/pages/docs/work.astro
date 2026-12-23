@@ -169,6 +169,20 @@ const stages = [
     making it.
   </p>
 
+  <h2>When someone asks about the work</h2>
+  <p>
+    A question from Slack, Notion or a meeting goes to <code>/ask-work my-id &lt;question or link&gt;</code>. It answers
+    from the work's own decisions, documents and sources, and prints two parts:
+  </p>
+  <ul>
+    <li><strong>A reply to paste</strong>, in plain language: the answer, the reasoning and sourced numbers, with no implementation details or internal ids.</li>
+    <li><strong>Notes for you</strong>: where each claim comes from, what to check before sending, and what the record does not say.</li>
+  </ul>
+  <p>
+    It never estimates a missing number, saves nothing and never posts. If the question changes the scope, it points
+    you to <code>/update-work</code>.
+  </p>
+
   <h2>Where the files live</h2>
   <p>
     In your home repo, under <code>.work/</code> (or <code>WORK_ROOT</code>), committed with it. A worktree of the home
@@ -212,6 +226,8 @@ const stages = [
       { kind: 'agent', text: '/to-tickets consent-v2' },
       { kind: 'comment', text: '# a new Slack thread changes the scope' },
       { kind: 'agent', text: '/update-work consent-v2 <slack thread>' },
+      { kind: 'comment', text: '# a stakeholder asks why something is out of scope' },
+      { kind: 'agent', text: '/ask-work consent-v2 <slack thread>' },
       { kind: 'comment', text: '# one ticket' },
       { kind: 'agent', text: '/to-subtasks consent-v2 T-001' },
       { kind: 'agent', text: '/to-build consent-v2 T-001' },
