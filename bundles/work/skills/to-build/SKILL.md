@@ -15,7 +15,7 @@ Every question here follows the conventions' [how to ask](../lets-work/reference
 
 ## Preflight
 
-1. Read `ticket.md` and `subtasks.md`. If `subtasks.md` is missing or not `approved`, stop and point to `/to-subtasks`.
+1. Read `ticket.md` and `subtasks.md`. If `subtasks.md` is missing or not `approved`, stop and point to `/to-subtasks`. If the ticket is still `todo` and a ticket in its `blocked-by` has not [landed](../lets-work/references/conventions.md#parallel-tickets), stop before changing anything and name the ones it waits for. An order recorded only in `subtasks.md` or a log counts too: name it, and say that `blocked-by` is missing it and `/to-subtasks` records it.
 2. **Where this session runs.** Find the ticket's repo whose worktree, named as the conventions describe, is this session's `git rev-parse --show-toplevel`. Found: this session builds that repo's subtasks only. Not found, as in the home repo: [open the worktrees](#open-the-worktrees) and build every repo's subtasks from this session.
 3. Set the ticket to `in-progress`, in its frontmatter and its row in `tickets/INDEX.md` (`Status`, and `Next` to `/to-build`), writing the row's `Started` when it is empty. With a tracker, catch up as [Mirror to Jira](#mirror-to-jira) gives it, before any branch is named, since the branch carries the key.
 4. Resume from the table at the top of `subtasks.md`: subtasks already `done` are skipped, a subtask left `in-progress` is re-examined against its `Done when` before anything is redone, and a subtask left `blocked` runs when `ticket.log.md` now answers it, or waits for the [round of questions](#resolve-a-blocker) otherwise.
